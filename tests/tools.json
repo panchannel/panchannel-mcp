@@ -1,0 +1,4407 @@
+{
+ "tools": [
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "media_item_id",
+     "ad_type",
+     "title"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Pick an item from one of the organization's feeds into its Ad library. Adds a feed item to the Ad library as a commercial or a creative.",
+   "input_schema": {
+    "properties": {
+     "ad_type": {
+      "enum": [
+       "l_bar",
+       "picture_in_picture",
+       "commercial",
+       "split_screen"
+      ],
+      "type": "string"
+     },
+     "media_item_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "type": "string"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "ad_type",
+     "media_item_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "add_ad_from_feed",
+   "path": "/api/customers/{customer_id}/ads",
+   "path_params": [],
+   "query_params": [],
+   "title": "Pick an item from one of the organization's feeds into its Ad library"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "starts_at",
+     "duration_seconds",
+     "ad_id"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Put an ad break in a live block at a set time. Splits the live block on air at `starts_at` around a break of `duration_seconds`: the chosen commercial (or Ad library rotation), then the gap video, with the cue at its start. At least 5 minutes ahead. Returns the day it went into.",
+   "input_schema": {
+    "properties": {
+     "ad_id": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "duration_seconds": {
+      "maximum": 600.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "starts_at": {
+      "format": "date-time",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "duration_seconds",
+     "starts_at"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "add_live_ad_break",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/live/breaks",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Put an ad break in a live block at a set time"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "label",
+     "url",
+     "transport",
+     "delay_ms",
+     "scte35",
+     "srt_mode",
+     "passphrase"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Add a live stream source. Adds an SRT or HLS live stream. Needs live streaming in the plan.",
+   "input_schema": {
+    "properties": {
+     "delay_ms": {
+      "default": 1000,
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "type": "integer"
+     },
+     "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "passphrase": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "scte35": {
+      "default": true,
+      "type": "boolean"
+     },
+     "srt_mode": {
+      "default": "caller",
+      "enum": [
+       "caller",
+       "listener"
+      ],
+      "type": "string"
+     },
+     "transport": {
+      "enum": [
+       "srt",
+       "hls"
+      ],
+      "type": "string"
+     },
+     "url": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "label",
+     "transport",
+     "url"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "add_live_stream",
+   "path": "/api/customers/{customer_id}/sources/live",
+   "path_params": [],
+   "query_params": [],
+   "title": "Add a live stream source"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "storage_key",
+     "title",
+     "ad_type",
+     "duration_seconds",
+     "content_type",
+     "size",
+     "thumbnail_key",
+     "thumbnail_location"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Add an uploaded file to the organization's Ad library. Adds a file uploaded through the uploads route to the Ad library.",
+   "input_schema": {
+    "properties": {
+     "ad_type": {
+      "enum": [
+       "l_bar",
+       "picture_in_picture",
+       "commercial",
+       "split_screen"
+      ],
+      "type": "string"
+     },
+     "content_type": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "duration_seconds": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "size": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "storage_key": {
+      "maxLength": 500,
+      "minLength": 1,
+      "type": "string"
+     },
+     "thumbnail_key": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "thumbnail_location": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "title": {
+      "maxLength": 500,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "ad_type",
+     "storage_key",
+     "title"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "add_uploaded_ad",
+   "path": "/api/customers/{customer_id}/ads/uploads",
+   "path_params": [],
+   "query_params": [],
+   "title": "Add an uploaded file to the organization's Ad library"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Apply Live 24/7 to this day. Replaces the day with one full-day live block when Live 24/7 is enabled.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "schedule_id": {
+      "description": "A day's schedule id, from list_days or get_day.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "schedule_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "apply_live_24_7",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/{schedule_id}/live-24-7",
+   "path_params": [
+    "channel_id",
+    "schedule_id"
+   ],
+   "query_params": [],
+   "title": "Apply Live 24/7 to this day"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Archive a channel: it goes off air and moves to Archived, keeping its history. unarchive_channel brings it back.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "archive_channel",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Archive channel"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Archive a media item. Hides one item. Schedules stop using it.",
+   "input_schema": {
+    "properties": {
+     "item_id": {
+      "description": "An item's id, from search_content.",
+      "type": "string"
+     },
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "item_id",
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "archive_item",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/items/{item_id}/archive",
+   "path_params": [
+    "source_id",
+    "item_id"
+   ],
+   "query_params": [],
+   "title": "Archive a media item"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Archive a media source. Hides the source from Content and from channels. Its items stay.",
+   "input_schema": {
+    "properties": {
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "archive_source",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/archive",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Archive a media source"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "user_id"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Assign a user to a channel. Grants a user-role account access to this channel.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "user_id": {
+      "minimum": 1.0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "channel_id",
+     "user_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "assign_channel_user",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/assignments",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Assign a user to a channel"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "videos"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Attach uploaded videos to an UploadedVideos source. Adds files already uploaded through the uploads route to an uploaded videos source.",
+   "input_schema": {
+    "$defs": {
+     "UploadedVideoEntry": {
+      "description": "One file already PUT to the org media bucket, ready to become a MediaItem.",
+      "properties": {
+       "content_type": {
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Content Type",
+        "type": "string"
+       },
+       "duration_seconds": {
+        "anyOf": [
+         {
+          "minimum": 0.0,
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Duration Seconds"
+       },
+       "filename": {
+        "maxLength": 255,
+        "minLength": 1,
+        "title": "Filename",
+        "type": "string"
+       },
+       "location": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Location",
+        "type": "string"
+       },
+       "size": {
+        "minimum": 1.0,
+        "title": "Size",
+        "type": "integer"
+       },
+       "storage_key": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Storage Key",
+        "type": "string"
+       },
+       "thumbnail_key": {
+        "anyOf": [
+         {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Thumbnail Key"
+       },
+       "thumbnail_location": {
+        "anyOf": [
+         {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Thumbnail Location"
+       },
+       "title": {
+        "anyOf": [
+         {
+          "maxLength": 500,
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Title"
+       }
+      },
+      "required": [
+       "storage_key",
+       "location",
+       "filename",
+       "content_type",
+       "size"
+      ],
+      "title": "UploadedVideoEntry",
+      "type": "object"
+     }
+    },
+    "properties": {
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     },
+     "videos": {
+      "items": {
+       "$ref": "#/$defs/UploadedVideoEntry"
+      },
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "source_id",
+     "videos"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "attach_uploaded_videos",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/videos",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Attach uploaded videos to an UploadedVideos source"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Re-check whether a live stream is reachable. Connects to the live stream once and reports whether it answers.",
+   "input_schema": {
+    "properties": {
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "check_live_stream",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/probe",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Re-check whether a live stream is reachable"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Clear or remove channel schedule. Clears future programmes on the day. What has already started (through the 5-minute lock) stays. When aired or locked content remains, returns the trimmed day (200). When nothing real remains, archives the day (204).",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "schedule_id": {
+      "description": "A day's schedule id, from list_days or get_day.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "schedule_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "clear_schedule",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/{schedule_id}",
+   "path_params": [
+    "channel_id",
+    "schedule_id"
+   ],
+   "query_params": [],
+   "title": "Clear or remove channel schedule"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "name",
+     "expires_at"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Make another API key for the organization. The key is shown once. Only when asked.",
+   "input_schema": {
+    "properties": {
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When the key stops working, in the future. Leave it out for a key that does not expire. It can't be changed later: to extend, make a new key and revoke the old one."
+     },
+     "name": {
+      "maxLength": 100,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "create_api_key",
+   "path": "/api/customers/{customer_id}/api-keys",
+   "path_params": [],
+   "query_params": [],
+   "title": "Create an API key"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "name",
+     "timezone",
+     "description"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Make a channel with a name and an IANA timezone (its days run midnight to midnight on that clock). It can use all of the organization's content.",
+   "input_schema": {
+    "properties": {
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "timezone": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "timezone"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "create_channel",
+   "path": "/api/customers/{customer_id}/channels",
+   "path_params": [],
+   "query_params": [],
+   "title": "Create a channel"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "name",
+     "starts_at",
+     "ends_at",
+     "schedule",
+     "mode",
+     "revision",
+     "replace"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Create channel schedule. Stores a manual schedule document for this channel. Rejects the request when an active schedule already exists for the same local broadcast day. A day holding only the gap video takes the new items.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "ends_at": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "mode": {
+      "default": "manual",
+      "enum": [
+       "manual",
+       "linear",
+       "shuffle"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "replace": {
+      "default": false,
+      "type": "boolean"
+     },
+     "revision": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "On an edit, the revision of the day you read. A save based on an older one is refused with 409, so it can't overwrite someone else's change. Without it the last save wins."
+     },
+     "schedule": {
+      "additionalProperties": true,
+      "description": "Linear-schedule document (schema 1.1). Replaced as a whole on edit.",
+      "type": "object"
+     },
+     "starts_at": {
+      "format": "date-time",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "ends_at",
+     "name",
+     "schedule",
+     "starts_at"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "create_schedule",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Create channel schedule"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "kind",
+     "config",
+     "credential_ref"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Create a media source. Adds an empty source of a kind that the kinds route marks available. Every channel of the organization can use it.",
+   "input_schema": {
+    "properties": {
+     "config": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "credential_ref": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "kind": {
+      "maxLength": 50,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "create_source",
+   "path": "/api/customers/{customer_id}/sources",
+   "path_params": [],
+   "query_params": [],
+   "title": "Create a media source"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "name",
+     "email",
+     "password",
+     "role",
+     "company"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Create a user. Adds a user to the organization. Assign channels to them with the channel's assignments.",
+   "input_schema": {
+    "properties": {
+     "company": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "email": {
+      "maxLength": 255,
+      "minLength": 3,
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "minLength": 8,
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "admin",
+       "organization",
+       "user"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "name",
+     "password",
+     "role"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "create_user",
+   "path": "/api/users",
+   "path_params": [],
+   "query_params": [],
+   "title": "Create a user"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Delete a channel and all its days for good. This can't be undone. Prefer archive_channel.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "delete_channel_permanently",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/permanent",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Permanently delete channel"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Delete a media item. Deletes one item. An uploaded file is removed from storage too.",
+   "input_schema": {
+    "properties": {
+     "item_id": {
+      "description": "An item's id, from search_content.",
+      "type": "string"
+     },
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "item_id",
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "delete_item",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/items/{item_id}",
+   "path_params": [
+    "source_id",
+    "item_id"
+   ],
+   "query_params": [],
+   "title": "Delete a media item"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Delete a media source. Deletes the source and its items. Channels stop using it.",
+   "input_schema": {
+    "properties": {
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "delete_source",
+   "path": "/api/customers/{customer_id}/sources/{source_id}",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Delete a media source"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Delete a user. Removes the user's account and channel assignments.",
+   "input_schema": {
+    "properties": {
+     "user_id": {
+      "description": "A user's id, from list_users.",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "user_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "delete_user",
+   "path": "/api/users/{user_id}",
+   "path_params": [
+    "user_id"
+   ],
+   "query_params": [],
+   "title": "Delete a user"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Download a source catalog. The source's items as a file, one row per item.",
+   "input_schema": {
+    "properties": {
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "download_source_catalog",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/catalog",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Download a source catalog"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "programmes",
+     "save",
+     "name"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Check a whole day you drafted, or save it. Give the programmes in order as item ids, and pin any that must start at a set time with start (HH:MM on the channel's clock). The rest follow the one before. Nothing is saved unless save is true: you get the day laid out as it would play, with errors that stop a save and warnings (gaps, programmes cut short, repeats). Fix them and draft again. A saved day replaces what the day had and goes to the channel's box straight away. Days that are over can't change, nor the next 5 minutes of today.",
+   "input_schema": {
+    "$defs": {
+     "DraftedProgramme": {
+      "properties": {
+       "item_id": {
+        "maxLength": 36,
+        "minLength": 1,
+        "title": "Item Id",
+        "type": "string"
+       },
+       "start": {
+        "anyOf": [
+         {
+          "maxLength": 8,
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "description": "Pin it at this time on the channel's clock (HH:MM or HH:MM:SS). Without it, it follows the programme before.",
+        "title": "Start"
+       }
+      },
+      "required": [
+       "item_id"
+      ],
+      "title": "DraftedProgramme",
+      "type": "object"
+     }
+    },
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "day": {
+      "description": "The channel's calendar day, YYYY-MM-DD.",
+      "format": "date",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "programmes": {
+      "items": {
+       "$ref": "#/$defs/DraftedProgramme"
+      },
+      "maxItems": 400,
+      "type": "array"
+     },
+     "save": {
+      "default": false,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "channel_id",
+     "day",
+     "programmes"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "draft_day",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/days/{day}/draft",
+   "path_params": [
+    "channel_id",
+    "day"
+   ],
+   "query_params": [],
+   "title": "Check or save a drafted day"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "title",
+     "description"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Set an item's title or description, or send null to restore the provider's own. A feed import keeps the edit. The title is what the guide and on-air graphics show, so it should read like a programme name. Recorded and undoable with revert_change.",
+   "input_schema": {
+    "properties": {
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 4000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "item_id": {
+      "description": "An item's id, from search_content.",
+      "type": "string"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "item_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "edit_item",
+   "path": "/api/customers/{customer_id}/items/{item_id}",
+   "path_params": [
+    "item_id"
+   ],
+   "query_params": [],
+   "title": "Edit an item's title or description"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "mode",
+     "dates",
+     "overwrite"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Fill days automatically from all content, with no choosing: empty days are generated, days with programmes keep them and get only their empty time filled. Saves straight away.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "dates": {
+      "items": {
+       "format": "date",
+       "type": "string"
+      },
+      "maxItems": 31,
+      "minItems": 1,
+      "type": "array"
+     },
+     "mode": {
+      "default": "linear",
+      "enum": [
+       "linear",
+       "shuffle"
+      ],
+      "type": "string"
+     },
+     "overwrite": {
+      "default": false,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "channel_id",
+     "dates"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "fill_days",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/fill",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Fill the picked days"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "mode",
+     "name",
+     "starts_at",
+     "overwrite"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Generate schedule from media. Builds a one-day linear or shuffle schedule from every playable MediaItem on this channel's active sources. P1 airable shape: hard start, then follow-chain items. If a schedule already exists for that local broadcast day, empty time is filled unless ``overwrite`` is true, which rebuilds the day (keeping only what has started through the lock).",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "mode": {
+      "default": "linear",
+      "enum": [
+       "linear",
+       "shuffle"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "overwrite": {
+      "default": false,
+      "type": "boolean"
+     },
+     "starts_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "generate_schedule",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/generate",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Generate schedule from media"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Get the Ad library source. The source boxes read to air the organization's ads. Made on first use.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "get_ad_library",
+   "path": "/api/customers/{customer_id}/ads/library",
+   "path_params": [],
+   "query_params": [],
+   "title": "Get the Ad library source"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "API usage. How much the organization's keys have used the API: calls in the last 24 hours and this month (UTC), and each key's calls in the current minute against the per-minute limit every key gets. A call made with a key counts, this one included.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_api_usage",
+   "path": "/api/customers/{customer_id}/api-keys/usage",
+   "path_params": [],
+   "query_params": [],
+   "title": "API usage"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Get the brand theme. The organization's logo and brand colors.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_brand_theme",
+   "path": "/api/customers/{customer_id}/theme",
+   "path_params": [],
+   "query_params": [],
+   "title": "Get the brand theme"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Get a channel. One channel with its settings, plan and what it is playing.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_channel",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Get a channel"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Read channel MRSS. The MRSS document the channel was last given.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_channel_catalog",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/mrss",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Read channel MRSS"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "What a day will play, in order, on the channel's clock: programmes, ad breaks, live blocks and the gap video. The date is the channel's calendar day, YYYY-MM-DD.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "day": {
+      "description": "The channel's calendar day, YYYY-MM-DD.",
+      "format": "date",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "day"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_day",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/days/{day}",
+   "path_params": [
+    "channel_id",
+    "day"
+   ],
+   "query_params": [],
+   "title": "What a day will play"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Get a short-lived link to read one of the organization's files. A signed link, valid for a short time, to read one file from the organization's storage.",
+   "input_schema": {
+    "properties": {
+     "key": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "key"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_file_link",
+   "path": "/api/customers/{customer_id}/uploads/link",
+   "path_params": [],
+   "query_params": [
+    "key"
+   ],
+   "title": "Get a short-lived link to read one of the organization's files"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "One item in full: tags, title and description (edited and the provider's own), feed keywords, categories, credits, rating and thumbnail.",
+   "input_schema": {
+    "properties": {
+     "item_id": {
+      "description": "An item's id, from search_content.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "item_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_item",
+   "path": "/api/customers/{customer_id}/items/{item_id}",
+   "path_params": [
+    "item_id"
+   ],
+   "query_params": [],
+   "title": "Get an item"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Get your account. The signed-in account's profile (every role).",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_my_account",
+   "path": "/api/users/me",
+   "path_params": [],
+   "query_params": [],
+   "title": "Get your account"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Get the organization. The organization's record with its plan and storage use.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_organization",
+   "path": "/api/customers/{customer_id}",
+   "path_params": [],
+   "query_params": [],
+   "title": "Get the organization"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "A short-lived link to watch the channel from its box. A signed link, valid for ten minutes, to watch the channel.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_preview_link",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/preview",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "A short-lived link to watch the channel from its box"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Get channel schedule. One broadcast day with its document and revision.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "schedule_id": {
+      "description": "A day's schedule id, from list_days or get_day.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "schedule_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_schedule",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/{schedule_id}",
+   "path_params": [
+    "channel_id",
+    "schedule_id"
+   ],
+   "query_params": [],
+   "title": "Get channel schedule"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Get a media source. One source with its item counts and last import.",
+   "input_schema": {
+    "properties": {
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_source",
+   "path": "/api/customers/{customer_id}/sources/{source_id}",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Get a media source"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "kind",
+     "filename",
+     "content_type",
+     "size"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Low level: a link to PUT one file into the organization's storage. To add a video to the library, use upload_video instead.",
+   "input_schema": {
+    "properties": {
+     "content_type": {
+      "maxLength": 100,
+      "minLength": 1,
+      "type": "string"
+     },
+     "filename": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     },
+     "kind": {
+      "description": "ads, content, slates, thumbnails, or logos",
+      "type": "string"
+     },
+     "size": {
+      "description": "Bytes. The upload must be exactly this size.",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "content_type",
+     "filename",
+     "kind",
+     "size"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "get_upload_link",
+   "path": "/api/customers/{customer_id}/uploads",
+   "path_params": [],
+   "query_params": [],
+   "title": "Get a link to upload one file into the organization's folder"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Get a user. One user of the organization.",
+   "input_schema": {
+    "properties": {
+     "user_id": {
+      "description": "A user's id, from list_users.",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "user_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "get_user",
+   "path": "/api/users/{user_id}",
+   "path_params": [
+    "user_id"
+   ],
+   "query_params": [],
+   "title": "Get a user"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "feed_url"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Import channel MRSS from URL. Compat import: downloads an MRSS/RSS XML feed from a public http(s) URL into this channel's one MRSSFeed media source. The URL is kept on the source so the feed can be refreshed later.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "feed_url": {
+      "maxLength": 2000,
+      "minLength": 8,
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "feed_url"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "import_channel_catalog_from_url",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/mrss/from-url",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Import channel MRSS from URL"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "file",
+     "xmltv_channel",
+     "replace"
+    ],
+    "files": [
+     "file"
+    ],
+    "nested": false,
+    "type": "multipart"
+   },
+   "description": "Import a schedule from an EPG file. Places the programs of an XMLTV guide (up to 10 MB) from the earliest change on. Each is matched to a video in Content by its media URL, else its title, ignoring case. With any not in Content, or matching more than one item, nothing is imported: 422 lists them as `missing` and `ambiguous`. A file with several channels needs `xmltv_channel`, else 409 lists them as `channels`. Videos start at their program's time like ones placed by hand and are cut at the next program. A person's items in the way stop it with 409 and `in_the_way` unless `replace` is set.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "file": {
+      "description": "XMLTV file, up to 10 MB. The file: a path to a local file (only when the server runs here), or its contents.",
+      "type": "string"
+     },
+     "replace": {
+      "default": false,
+      "type": "boolean"
+     },
+     "xmltv_channel": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "channel_id",
+     "file"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "import_epg",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/import-epg",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Import a schedule from an EPG file"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "file",
+     "feed_url"
+    ],
+    "files": [
+     "file"
+    ],
+    "nested": false,
+    "type": "multipart"
+   },
+   "description": "Load an MRSS feed source's catalog from a file or from its URL.",
+   "input_schema": {
+    "properties": {
+     "feed_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "file": {
+      "description": "MRSS XML file, up to 10 MB. The file: a path to a local file (only when the server runs here), or its contents.",
+      "type": "string"
+     },
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "import_feed_catalog",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/mrss",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Ingest an MRSSFeed source"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List the organization's ads. Every ad in the Ad library with its type.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_ads",
+   "path": "/api/customers/{customer_id}/ads",
+   "path_params": [],
+   "query_params": [],
+   "title": "List the organization's ads"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List API keys. The organization's keys by name and prefix. A key is never shown again. Expired keys stay listed, marked expired, until revoked.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_api_keys",
+   "path": "/api/customers/{customer_id}/api-keys",
+   "path_params": [],
+   "query_params": [],
+   "title": "List API keys"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Changes to tags, titles and descriptions, newest first, with who made each: a person, or an API key by name.",
+   "input_schema": {
+    "properties": {
+     "api_key_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only changes made with this API key."
+     },
+     "item_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only changes to this item."
+     },
+     "page": {
+      "default": 1,
+      "description": "1-indexed page number.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "page_size": {
+      "default": 50,
+      "description": "Changes per page, max 100.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "since": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only changes at or after this time (UTC)."
+     }
+    },
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_changes",
+   "path": "/api/customers/{customer_id}/item-changes",
+   "path_params": [],
+   "query_params": [
+    "item_id",
+    "api_key_id",
+    "since",
+    "page",
+    "page_size"
+   ],
+   "title": "List changes to items"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List playable items available to this channel. What the channel can schedule: every playable item in its organization.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "include_ads": {
+      "default": false,
+      "description": "When true, also return the organization's ads for the manual schedule picker. Fill still leaves ads out.",
+      "type": "boolean"
+     },
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "page_size": {
+      "default": 200,
+      "maximum": 500,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_channel_playable_items",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/playable-items",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [
+    "page",
+    "page_size",
+    "include_ads"
+   ],
+   "title": "List playable items available to this channel"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List the sources this channel uses. Every feed and live stream in the channel's organization. Uploaded videos and ads are listed as items.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_channel_sources",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/sources",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "List the sources this channel uses"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List channel assignments. Which user-role accounts may see this channel.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_channel_users",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/assignments",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "List channel assignments"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "The organization's channels with their ids, timezones and settings.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_channels",
+   "path": "/api/customers/{customer_id}/channels",
+   "path_params": [],
+   "query_params": [],
+   "title": "List channels"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List a channel's days in a date range. One entry per date from `from` to `to`, both included and at most 62 days apart, with that day's schedule, or null when nothing is saved for it.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "from": {
+      "description": "First date, YYYY-MM-DD.",
+      "format": "date",
+      "type": "string"
+     },
+     "to": {
+      "description": "Last date, YYYY-MM-DD.",
+      "format": "date",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "from",
+     "to"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_days",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/days",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [
+    "from",
+    "to"
+   ],
+   "title": "List a channel's days in a date range"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List channel schedules. The channel's broadcast days, one per date, with each day's document.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_schedules",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "List channel schedules"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List source items. The source's items, a page at a time.",
+   "input_schema": {
+    "properties": {
+     "page": {
+      "default": 1,
+      "description": "1-indexed page number.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "page_size": {
+      "default": 200,
+      "description": "Items per page, max 500.",
+      "maximum": 500,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     },
+     "tag": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only items with this tag."
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_source_items",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/items",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [
+    "tag",
+    "page",
+    "page_size"
+   ],
+   "title": "List source items"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List registered media source kinds. The kinds of source the organization can add, such as MRSS feeds and live streams.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_source_kinds",
+   "path": "/api/customers/{customer_id}/sources/kinds",
+   "path_params": [],
+   "query_params": [],
+   "title": "List registered media source kinds"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List organization media sources. Every feed, upload source and live stream the organization has.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_sources",
+   "path": "/api/customers/{customer_id}/sources",
+   "path_params": [],
+   "query_params": [],
+   "title": "List organization media sources"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "The organization's tags and how many items have each. Reuse these first.",
+   "input_schema": {
+    "properties": {
+     "q": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only labels containing this text."
+     }
+    },
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_tags",
+   "path": "/api/customers/{customer_id}/tags",
+   "path_params": [],
+   "query_params": [
+    "q"
+   ],
+   "title": "List tags"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List users. The organization's users. Staff see every account.",
+   "input_schema": {
+    "properties": {
+     "company": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "page_size": {
+      "default": 10,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "q": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "role": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_users",
+   "path": "/api/users",
+   "path_params": [],
+   "query_params": [
+    "page",
+    "page_size",
+    "q",
+    "role",
+    "company"
+   ],
+   "title": "List users"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Ensure a Content preview image for one media item. Returns an existing poster, or takes a frame from the video and stores it. Live streams are refused; they keep the placeholder.",
+   "input_schema": {
+    "properties": {
+     "item_id": {
+      "description": "An item's id, from search_content.",
+      "type": "string"
+     },
+     "refresh": {
+      "default": false,
+      "description": "Take the frame again for a generated preview.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "item_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "make_item_thumbnail",
+   "path": "/api/customers/{customer_id}/items/{item_id}/thumbnail",
+   "path_params": [
+    "item_id"
+   ],
+   "query_params": [
+    "refresh"
+   ],
+   "title": "Ensure a Content preview image for one media item"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Pause channel. Takes the channel off its box so it uses no capacity: its engine stops and nothing airs. Schedule, content and settings stay. Super admins always, the organization only when its plan allows it. Pausing a paused channel changes nothing.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "pause_channel",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/pause",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Pause channel"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "input_id",
+     "starts_at",
+     "duration_seconds",
+     "label",
+     "event_id",
+     "replace"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Add or move a live block. Places a live stream as a fixed block on the day. Only its own time changes: generated items there give way. A person's items stop it with 409 and `in_the_way` unless `replace` is set. A block past midnight also clears the start of the next day.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "duration_seconds": {
+      "maximum": 86400.0,
+      "minimum": 60.0,
+      "type": "integer"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "input_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "replace": {
+      "default": false,
+      "type": "boolean"
+     },
+     "schedule_id": {
+      "description": "A day's schedule id, from list_days or get_day.",
+      "type": "string"
+     },
+     "starts_at": {
+      "format": "date-time",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "duration_seconds",
+     "input_id",
+     "schedule_id",
+     "starts_at"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "place_live_block",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/{schedule_id}/live-blocks",
+   "path_params": [
+    "channel_id",
+    "schedule_id"
+   ],
+   "query_params": [],
+   "title": "Add or move a live block"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "item_id",
+     "starts_at",
+     "replace"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Put one video on a day at a set time (schedule_id from list_days or get_day). Use draft_day to plan a whole day.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "item_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "type": "string"
+     },
+     "replace": {
+      "default": false,
+      "type": "boolean"
+     },
+     "schedule_id": {
+      "description": "A day's schedule id, from list_days or get_day.",
+      "type": "string"
+     },
+     "starts_at": {
+      "format": "date-time",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "item_id",
+     "schedule_id",
+     "starts_at"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "place_video",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/{schedule_id}/videos",
+   "path_params": [
+    "channel_id",
+    "schedule_id"
+   ],
+   "query_params": [],
+   "title": "Place a video at a set time"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Refresh channel MRSS from stored URL. Re-downloads the feed URL already stored on this channel's MRSSFeed media source and replaces its catalog and items.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "refresh_channel_catalog",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/mrss/refresh",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Refresh channel MRSS from stored URL"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Remove an ad. An uploaded ad is deleted with its file. A feed item is only taken out of the Ad library.",
+   "input_schema": {
+    "properties": {
+     "media_item_id": {
+      "description": "The ad's item id, from list_ads.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "media_item_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "remove_ad",
+   "path": "/api/customers/{customer_id}/ads/{media_item_id}",
+   "path_params": [
+    "media_item_id"
+   ],
+   "query_params": [],
+   "title": "Remove an ad"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Remove an ad break from a live block. The live block joins up again around it. Refused inside the next 5 minutes.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "event_id": {
+      "description": "The id of the entry on the day, from get_schedule.",
+      "type": "string"
+     },
+     "schedule_id": {
+      "description": "A day's schedule id, from list_days or get_day.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "event_id",
+     "schedule_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "remove_live_ad_break",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/{schedule_id}/live-breaks/{event_id}",
+   "path_params": [
+    "channel_id",
+    "schedule_id",
+    "event_id"
+   ],
+   "query_params": [],
+   "title": "Remove an ad break from a live block"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Remove a live block. Takes the live block out. Its time is filled again on an auto day.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "event_id": {
+      "description": "The id of the entry on the day, from get_schedule.",
+      "type": "string"
+     },
+     "schedule_id": {
+      "description": "A day's schedule id, from list_days or get_day.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "event_id",
+     "schedule_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "remove_live_block",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/{schedule_id}/live-blocks/{event_id}",
+   "path_params": [
+    "channel_id",
+    "schedule_id",
+    "event_id"
+   ],
+   "query_params": [],
+   "title": "Remove a live block"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Remove a placed video. Takes the video out. On a Live 24/7 day the live stream plays through again.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "event_id": {
+      "description": "The id of the entry on the day, from get_schedule.",
+      "type": "string"
+     },
+     "schedule_id": {
+      "description": "A day's schedule id, from list_days or get_day.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "event_id",
+     "schedule_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "remove_video",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/{schedule_id}/videos/{event_id}",
+   "path_params": [
+    "channel_id",
+    "schedule_id",
+    "event_id"
+   ],
+   "query_params": [],
+   "title": "Remove a placed video"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "name",
+     "starts_at",
+     "ends_at",
+     "schedule",
+     "mode",
+     "revision",
+     "replace"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Edit channel schedule. Saves a whole day. Send the day's revision: a save based on an old one is refused with 409. Nothing in the next 5 minutes may change. The timeline rules apply.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "ends_at": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "mode": {
+      "default": "manual",
+      "enum": [
+       "manual",
+       "linear",
+       "shuffle"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "replace": {
+      "default": false,
+      "type": "boolean"
+     },
+     "revision": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "On an edit, the revision of the day you read. A save based on an older one is refused with 409, so it can't overwrite someone else's change. Without it the last save wins."
+     },
+     "schedule": {
+      "additionalProperties": true,
+      "description": "Linear-schedule document (schema 1.1). Replaced as a whole on edit.",
+      "type": "object"
+     },
+     "schedule_id": {
+      "description": "A day's schedule id, from list_days or get_day.",
+      "type": "string"
+     },
+     "starts_at": {
+      "format": "date-time",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "ends_at",
+     "name",
+     "schedule",
+     "schedule_id",
+     "starts_at"
+    ],
+    "type": "object"
+   },
+   "method": "PUT",
+   "name": "replace_schedule",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/{schedule_id}",
+   "path_params": [
+    "channel_id",
+    "schedule_id"
+   ],
+   "query_params": [],
+   "title": "Edit channel schedule"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Resume channel. Puts a paused channel back on a box with room, or waiting for one, and sends it everything again. A channel a super admin paused is resumed only by a super admin.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "resume_channel",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/resume",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Resume channel"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Undo one change from list_changes. The undo is recorded too.",
+   "input_schema": {
+    "properties": {
+     "change_id": {
+      "description": "A change's id, from list_changes.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "change_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "revert_change",
+   "path": "/api/customers/{customer_id}/item-changes/{change_id}/revert",
+   "path_params": [
+    "change_id"
+   ],
+   "query_params": [],
+   "title": "Revert a change to an item"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Revoke an API key: anything using it stops working. Only when asked.",
+   "input_schema": {
+    "properties": {
+     "key_id": {
+      "description": "An API key's id, from list_api_keys.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "revoke_api_key",
+   "path": "/api/customers/{customer_id}/api-keys/{key_id}",
+   "path_params": [
+    "key_id"
+   ],
+   "query_params": [],
+   "title": "Revoke an API key"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Search the organization's content library, newest first: titles, tags, descriptions, feed keywords and categories. Filter by tag, untagged, source, kind, status or date added. Returns a page of items with ids, durations and tags, and the total that matched.",
+   "input_schema": {
+    "properties": {
+     "ad_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When listing ads: commercial, l_bar, picture_in_picture, or split_screen."
+     },
+     "added_after": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only items added at or after this time (UTC)."
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Source kind filter: MRSSFeed, UploadedVideos, LiveStream, AdLibrary (or labels like 'feed item', 'upload', 'live stream', 'ad')."
+     },
+     "page": {
+      "default": 1,
+      "description": "1-indexed page number.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "page_size": {
+      "default": 50,
+      "description": "Items per page, max 100.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "q": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Case-insensitive search of titles and tags."
+     },
+     "source_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Limit to items from one source."
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Item status: playable or skipped."
+     },
+     "tag": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only items with this tag."
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Case-insensitive search of titles, tags, descriptions and the provider's details (feed keywords and categories)."
+     },
+     "untagged": {
+      "default": false,
+      "description": "Only items with no tags.",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "search_content",
+   "path": "/api/customers/{customer_id}/items",
+   "path_params": [],
+   "query_params": [
+    "q",
+    "kind",
+    "source_id",
+    "ad_type",
+    "status",
+    "tag",
+    "text",
+    "untagged",
+    "added_after",
+    "page",
+    "page_size"
+   ],
+   "title": "List every media item in the organization"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "tags"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Replace one item's whole list of tags. Undoable with revert_change.",
+   "input_schema": {
+    "properties": {
+     "item_id": {
+      "description": "An item's id, from search_content.",
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 100,
+      "type": "array"
+     }
+    },
+    "required": [
+     "item_id",
+     "tags"
+    ],
+    "type": "object"
+   },
+   "method": "PUT",
+   "name": "set_tags",
+   "path": "/api/customers/{customer_id}/items/{item_id}/tags",
+   "path_params": [
+    "item_id"
+   ],
+   "query_params": [],
+   "title": "Set an item's tags"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "duration_seconds"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Start an ad break now in the live block that is on air.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "duration_seconds": {
+      "maximum": 600.0,
+      "minimum": 1.0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "channel_id",
+     "duration_seconds"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "start_ad_break_now",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/live/break",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Start an ad break on the channel on air now"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "item_ids",
+     "add",
+     "remove"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Add and remove tags on up to 100 items in one call: all of them change, or none. Reuse the spelling list_tags shows. Undoable with revert_change.",
+   "input_schema": {
+    "properties": {
+     "add": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 20,
+      "type": "array"
+     },
+     "item_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "type": "array"
+     },
+     "remove": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 20,
+      "type": "array"
+     }
+    },
+    "required": [
+     "item_ids"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "tag_items",
+   "path": "/api/customers/{customer_id}/items/tags",
+   "path_params": [],
+   "query_params": [],
+   "title": "Add or remove tags on many items"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Unarchive channel. Restores an archived channel. Fails if another active channel already uses the name.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "unarchive_channel",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/unarchive",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Unarchive channel"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Unassign a user from a channel. The user no longer sees or edits this channel.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "user_id": {
+      "description": "A user's id, from list_users.",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "channel_id",
+     "user_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "unassign_channel_user",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/assignments/{user_id}",
+   "path_params": [
+    "channel_id",
+    "user_id"
+   ],
+   "query_params": [],
+   "title": "Unassign a user from a channel"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "title",
+     "ad_type"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Rename an ad or change its type. Changes an ad's name or whether it is a commercial, L-bar, picture-in- picture or split screen creative.",
+   "input_schema": {
+    "properties": {
+     "ad_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "l_bar",
+         "picture_in_picture",
+         "commercial",
+         "split_screen"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "media_item_id": {
+      "description": "The ad's item id, from list_ads.",
+      "type": "string"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "media_item_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_ad",
+   "path": "/api/customers/{customer_id}/ads/{media_item_id}",
+   "path_params": [
+    "media_item_id"
+   ],
+   "query_params": [],
+   "title": "Rename an ad or change its type"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "logo_key",
+     "logo_url",
+     "logo_height",
+     "show_name",
+     "primary",
+     "accent",
+     "background",
+     "background_light"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Change the brand theme. Staff, or the organization itself: set logo and brand colors.",
+   "input_schema": {
+    "properties": {
+     "accent": {
+      "anyOf": [
+       {
+        "maxLength": 7,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "background": {
+      "anyOf": [
+       {
+        "maxLength": 7,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "background_light": {
+      "anyOf": [
+       {
+        "maxLength": 7,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "logo_height": {
+      "anyOf": [
+       {
+        "maximum": 96.0,
+        "minimum": 24.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "logo_key": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "logo_url": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "primary": {
+      "anyOf": [
+       {
+        "maxLength": 7,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "show_name": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_brand_theme",
+   "path": "/api/customers/{customer_id}/theme",
+   "path_params": [],
+   "query_params": [],
+   "title": "Change the brand theme"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "name",
+     "timezone",
+     "description"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Change a channel's name, description or timezone. Changes the name, the description or the timezone (an IANA name such as America/Denver). A name another active channel uses is refused with 409.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "timezone": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_channel",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Change a channel's name, description or timezone"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "order_mode",
+     "srt_target",
+     "auto_schedule_enabled",
+     "auto_schedule_lead_hours",
+     "ad_breaks_enabled",
+     "ad_break_every_minutes",
+     "ad_break_seconds",
+     "ad_pool",
+     "fill_sources",
+     "l_bar_enabled",
+     "l_bar_every_minutes",
+     "l_bar_seconds",
+     "pip_enabled",
+     "pip_every_minutes",
+     "pip_seconds",
+     "split_enabled",
+     "split_every_minutes",
+     "split_seconds",
+     "now_next_enabled",
+     "now_next_seconds",
+     "up_next_enabled",
+     "up_next_seconds",
+     "ad_break_countdown",
+     "output_size",
+     "live_24_7",
+     "live_24_7_source_id",
+     "slate_key",
+     "gap_video_item_id",
+     "gap_still_after_minutes"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Update channel playout. Sets the order mode (linear or shuffle) and the SRT target. Either field may be sent on its own. A value that differs from what is stored raises the channel revision. `ad_pool` names the ads (by `ad_id`) automatic breaks and overlays fill from: left out it is unchanged, null means every playable ad, and an empty list places nothing. `fill_sources` names the organization's feeds and uploaded videos (by media source id) automatic fill draws from: left out it is unchanged, null means every one of them.",
+   "input_schema": {
+    "properties": {
+     "ad_break_countdown": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ad_break_every_minutes": {
+      "anyOf": [
+       {
+        "maximum": 240.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ad_break_seconds": {
+      "anyOf": [
+       {
+        "maximum": 900.0,
+        "minimum": 15.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ad_breaks_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ad_pool": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "auto_schedule_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "auto_schedule_lead_hours": {
+      "anyOf": [
+       {
+        "maximum": 72.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "fill_sources": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "gap_still_after_minutes": {
+      "anyOf": [
+       {
+        "maximum": 240.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "gap_video_item_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "l_bar_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "l_bar_every_minutes": {
+      "anyOf": [
+       {
+        "maximum": 240.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "l_bar_seconds": {
+      "anyOf": [
+       {
+        "maximum": 300.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "live_24_7": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "live_24_7_source_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "now_next_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "now_next_seconds": {
+      "anyOf": [
+       {
+        "maximum": 300.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "order_mode": {
+      "anyOf": [
+       {
+        "enum": [
+         "linear",
+         "shuffle"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "output_size": {
+      "anyOf": [
+       {
+        "enum": [
+         "1920x1080",
+         "1280x720",
+         "1080x1920",
+         "720x1280"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pip_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pip_every_minutes": {
+      "anyOf": [
+       {
+        "maximum": 240.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pip_seconds": {
+      "anyOf": [
+       {
+        "maximum": 300.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "slate_key": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "split_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "split_every_minutes": {
+      "anyOf": [
+       {
+        "maximum": 240.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "split_seconds": {
+      "anyOf": [
+       {
+        "maximum": 300.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "srt_target": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "up_next_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "up_next_seconds": {
+      "anyOf": [
+       {
+        "maximum": 60.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_channel_playout",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/playout",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Update channel playout"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "name",
+     "email",
+     "password"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Change your account. Update own name, email, or password.",
+   "input_schema": {
+    "properties": {
+     "email": {
+      "maxLength": 255,
+      "minLength": 3,
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "password": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "email",
+     "name"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_my_account",
+   "path": "/api/users/me",
+   "path_params": [],
+   "query_params": [],
+   "title": "Change your account"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "label",
+     "config",
+     "slate_key"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Rename or patch a source. Changes a source's name or settings, such as a live stream's address.",
+   "input_schema": {
+    "properties": {
+     "config": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "label": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "slate_key": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "LiveStream only: bucket key for the slate image; empty string clears it."
+     },
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_source",
+   "path": "/api/customers/{customer_id}/sources/{source_id}",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Rename or patch a source"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "name",
+     "email",
+     "password"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Change a user. Changes a user's name, email or password.",
+   "input_schema": {
+    "properties": {
+     "email": {
+      "maxLength": 255,
+      "minLength": 3,
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "password": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "user_id": {
+      "description": "A user's id, from list_users.",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "email",
+     "name",
+     "user_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_user",
+   "path": "/api/users/{user_id}",
+   "path_params": [
+    "user_id"
+   ],
+   "query_params": [],
+   "title": "Change a user"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "file",
+     "order_mode",
+     "srt_target"
+    ],
+    "files": [
+     "file"
+    ],
+    "nested": false,
+    "type": "multipart"
+   },
+   "description": "Upload an MRSS catalog file as this channel's feed.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "file": {
+      "description": "MRSS XML file, up to 10 MB. The file: a path to a local file (only when the server runs here), or its contents.",
+      "type": "string"
+     },
+     "order_mode": {
+      "anyOf": [
+       {
+        "enum": [
+         "linear",
+         "shuffle"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "srt_target": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "channel_id",
+     "file"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "upload_channel_catalog",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/mrss",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Upload channel MRSS"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "idempotent": false,
+    "read_only": false
+   },
+   "description": "Upload a video into the organization's content library so it can be scheduled. Give path, a file on the computer running the MCP server (only when it runs there, not hosted), or url, an http(s) address to fetch it from. It goes into the uploads folder source_id names, else the organization's first one (made if there is none). Returns the new item with its id, for draft_day or place_video.",
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "duration_seconds": {
+      "description": "Its length, when known. Else it is read from the file.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "path": {
+      "description": "A video file on this computer.",
+      "type": "string"
+     },
+     "source_id": {
+      "description": "An uploads folder (list_sources). Else the first one.",
+      "type": "string"
+     },
+     "title": {
+      "description": "Its title. Else the file name.",
+      "type": "string"
+     },
+     "url": {
+      "description": "An http(s) address of a video file.",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "upload_video",
+   "title": "Upload a video"
+  }
+ ],
+ "version": 1
+}

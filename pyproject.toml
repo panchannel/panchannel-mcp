@@ -1,0 +1,40 @@
+[project]
+name = "panchannel-mcp"
+version = "0.1.0"
+description = "An MCP server for PanChannel: every organization API route as a tool for an AI agent."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "mcp>=2.2,<3",
+  "httpx>=0.28,<1",
+]
+
+[project.urls]
+Homepage = "https://panchannel.com"
+Repository = "https://github.com/panchannel/panchannel-mcp"
+
+[project.scripts]
+panchannel-mcp = "panchannel_mcp.__main__:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=9,<10",
+  "pytest-asyncio>=1.2,<2",
+  "ruff>=0.15,<1",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

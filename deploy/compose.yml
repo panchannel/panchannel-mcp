@@ -1,0 +1,24 @@
+# The hosted MCP server, its own stack on the host that runs PanChannel. It joins that stack's
+# network, where the PanChannel gateway serves it on its own domain and it reaches the API
+# without leaving the host. Nothing is published on the host itself.
+services:
+  mcp:
+    image: ${MCP_IMAGE:?Set MCP_IMAGE to an immutable image digest}
+    environment:
+      PANCHANNEL_URL: ${PANCHANNEL_URL:?Set PANCHANNEL_URL}
+      APP_VERSION: ${APP_VERSION:?Set APP_VERSION}
+    networks:
+      app:
+        aliases: [mcp]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  app:
+    external: true
+    name: ${APP_NETWORK:?Set APP_NETWORK to the PanChannel stack network}

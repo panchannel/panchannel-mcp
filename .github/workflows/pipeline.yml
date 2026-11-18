@@ -1,0 +1,174 @@
+name: CI and deployment
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  # A superseded pull request run is cancelled. A push to dev or main is not, so a deployment is
+  # never cut off part-way: those runs queue instead.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: "0.11.14"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest
+      - name: Check workflow and hosted configuration
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+          docker compose --env-file deploy/.env.example -f deploy/compose.yml config --quiet
+
+  image:
+    name: Image
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          docker build -t panchannel-mcp:ci .
+          docker run --rm panchannel-mcp:ci panchannel-mcp --help > /dev/null
+      - name: Publish
+        id: publish
+        if: github.event_name != 'pull_request'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/mcp:$GITHUB_SHA"
+          docker tag panchannel-mcp:ci "$image"
+          docker push "$image"
+          digest=$(docker image inspect "$image" --format '{{index .RepoDigests 0}}')
+          echo "image=$digest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy
+    needs: image
+    if: |
+      github.event_name != 'pull_request' &&
+      ((github.ref == 'refs/heads/main' && vars.PRODUCTION_DEPLOY_ENABLED == 'true') ||
+       (github.ref == 'refs/heads/dev' && vars.DEV_DEPLOY_ENABLED == 'true'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
+      url: https://${{ github.ref == 'refs/heads/main' && vars.MCP_DOMAIN || vars.DEV_MCP_DOMAIN }}/healthz
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Deploy with Docker Compose
+        env:
+          # Both environments' settings are passed in. The branch selects between them.
+          PROD_SSH_HOST: ${{ secrets.SSH_HOST }}
+          PROD_SSH_USER: ${{ secrets.SSH_USER }}
+          PROD_SSH_PORT: ${{ secrets.SSH_PORT }}
+          PROD_SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          PROD_SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          PROD_MCP_DOMAIN: ${{ vars.MCP_DOMAIN }}
+          DEV_SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          DEV_SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          DEV_SSH_PORT: ${{ secrets.DEV_SSH_PORT }}
+          DEV_SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          DEV_SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+          DEV_MCP_DOMAIN: ${{ vars.DEV_MCP_DOMAIN }}
+          APP_VERSION: ${{ github.sha }}
+          MCP_IMAGE: ${{ needs.image.outputs.image }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            source_prefix=PROD
+            export APP_ENV=production
+          else
+            source_prefix=DEV
+            export APP_ENV=development
+          fi
+          for name in SSH_HOST SSH_USER SSH_PORT SSH_PRIVATE_KEY SSH_KNOWN_HOSTS MCP_DOMAIN; do
+            source_name="${source_prefix}_${name}"
+            export "$name=${!source_name:-}"
+          done
+          for name in SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS MCP_DOMAIN MCP_IMAGE; do
+            test -n "${!name}" || { echo "Missing setting: $name"; exit 1; }
+          done
+          [[ "$SSH_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ "$SSH_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          [[ "${SSH_PORT:-22}" =~ ^[0-9]+$ ]]
+          [[ "$MCP_DOMAIN" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ "$GITHUB_ACTOR" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]*(\[bot\])?$ ]]
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$work/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$work/known_hosts"
+          # The API is the PanChannel stack's backend on the same host and network.
+          {
+            printf "MCP_IMAGE='%s'\n" "$MCP_IMAGE"
+            printf "PANCHANNEL_URL='%s'\n" "http://backend:8000"
+            printf "APP_VERSION='%s'\n" "$APP_VERSION"
+            printf "APP_NETWORK='%s'\n" "panchannel-${APP_ENV}_default"
+          } > deploy/.env
+          ssh_options=(-i "$work/key" -o BatchMode=yes -o StrictHostKeyChecking=yes
+            -o "UserKnownHostsFile=$work/known_hosts" -o ConnectTimeout=15)
+          target="$SSH_USER@$SSH_HOST"
+          remote="panchannel/$APP_ENV/mcp"
+          # shellcheck disable=SC2029
+          ssh "${ssh_options[@]}" -p "${SSH_PORT:-22}" "$target" "umask 077; mkdir -p '$remote'; chmod 700 '$remote'"
+          scp "${ssh_options[@]}" -P "${SSH_PORT:-22}" deploy/compose.yml deploy/.env "$target:$remote/"
+          # The only interpolated remote arguments below are the fixed environment and validated GitHub actor.
+          # shellcheck disable=SC2029
+          printf '%s' "$GHCR_TOKEN" | ssh "${ssh_options[@]}" -p "${SSH_PORT:-22}" "$target" "
+            set -eu
+            cd '$remote'
+            chmod 600 .env
+            docker network inspect 'panchannel-${APP_ENV}_default' > /dev/null 2>&1 || {
+              echo 'The PanChannel stack is not running on this host: deploy panchannel-prod first.'
+              exit 1
+            }
+            registry_auth=\$(mktemp -d)
+            trap 'rm -rf \"\$registry_auth\"' EXIT
+            docker --config \"\$registry_auth\" login ghcr.io -u '$GITHUB_ACTOR' --password-stdin
+            docker --config \"\$registry_auth\" compose -p panchannel-mcp-$APP_ENV pull
+            docker --config \"\$registry_auth\" compose -p panchannel-mcp-$APP_ENV up -d --force-recreate --wait --wait-timeout 180
+            docker image prune -af > /dev/null || true
+          "
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 5 --max-time 10 \
+            "https://$MCP_DOMAIN/healthz" |
+            python3 -c 'import json,os,sys; h=json.load(sys.stdin); assert h["status"]=="ok" and h["version"]==os.environ["APP_VERSION"] and h["tools"]>0'
