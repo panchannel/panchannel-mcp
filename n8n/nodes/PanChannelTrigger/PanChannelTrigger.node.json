@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-panchannel.panChannelTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/panchannel/panchannel-mcp/tree/main/n8n#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/panchannel/panchannel-mcp/tree/main/n8n#trigger"
+			}
+		]
+	}
+}

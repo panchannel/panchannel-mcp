@@ -1,0 +1,59 @@
+# Publishes the n8n node in n8n/ to npm with a provenance statement, which n8n requires of
+# verified community nodes. `npm run release` in n8n/, on main, bumps the version, tags the commit
+# n8n-v<version> and pushes: that tag runs this.
+#
+# npm accepts the publish through trusted publishing (npmjs.com, the package's settings, Trusted
+# Publishers: this repository and the workflow file publish.yml), or with an NPM_TOKEN secret. The
+# first publish of a new package needs the token: trusted publishing can only be added to a
+# package that exists.
+
+name: Publish n8n node
+
+on:
+  push:
+    tags:
+      - "n8n-v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-n8n
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Signs the provenance statement.
+      id-token: write
+    defaults:
+      run:
+        working-directory: n8n
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: n8n/package-lock.json
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Check the tag is the package's version
+        run: test "n8n-v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - name: Tests
+        run: npm test
+      - name: Publish
+        # Lints, builds and runs npm publish with provenance (n8n-node release under GitHub Actions).
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          fi
+          npm run release

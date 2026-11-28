@@ -1,0 +1,65 @@
+{
+	"name": "n8n-nodes-panchannel",
+	"version": "1.0.0",
+	"description": "Run PanChannel linear TV channels from n8n: channels, days, content and uploads, plus a trigger on PanChannel's webhooks.",
+	"license": "MIT",
+	"homepage": "https://github.com/panchannel/panchannel-mcp/tree/main/n8n#readme",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"panchannel",
+		"fast channels",
+		"linear tv",
+		"playout"
+	],
+	"author": {
+		"name": "PanChannel",
+		"email": "contact@panchannel.com",
+		"url": "https://panchannel.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/panchannel/panchannel-mcp.git",
+		"directory": "n8n"
+	},
+	"scripts": {
+		"generate": "node scripts/generate.mjs",
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "n8n-node build && node --test \"test/*.test.mjs\"",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/PanChannelApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/PanChannel/PanChannel.node.js",
+			"dist/nodes/PanChannelTrigger/PanChannelTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "0.58.7",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "20.2.0",
+		"typescript": "5.9.3"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"auto-changelog": {
+		"tagPrefix": "n8n-v",
+		"commitLimit": false,
+		"hideCredit": true
+	}
+}

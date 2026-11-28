@@ -1,0 +1,51 @@
+{
+	"name": "PanChannel: post to Slack when a channel goes down",
+	"nodes": [
+		{
+			"parameters": {
+				"events": ["channel.down"]
+			},
+			"id": "6b0a3c3e-2f4e-4f5a-9b7e-0d2f2c1a7e01",
+			"name": "PanChannel Trigger",
+			"type": "n8n-nodes-panchannel.panChannelTrigger",
+			"typeVersion": 1,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {
+				"select": "channel",
+				"channelId": {
+					"__rl": true,
+					"mode": "list",
+					"value": ""
+				},
+				"text": "=:red_circle: *{{ $json.data.channel.name }}* went off air: {{ $json.data.reason }}.",
+				"otherOptions": {
+					"includeLinkToWorkflow": false
+				}
+			},
+			"id": "6b0a3c3e-2f4e-4f5a-9b7e-0d2f2c1a7e02",
+			"name": "Slack",
+			"type": "n8n-nodes-base.slack",
+			"typeVersion": 2.3,
+			"position": [260, 0]
+		}
+	],
+	"connections": {
+		"PanChannel Trigger": {
+			"main": [
+				[
+					{
+						"node": "Slack",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {}
+}

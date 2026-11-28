@@ -1,0 +1,11 @@
+{
+	"git": {
+		"tagName": "n8n-v${version}",
+		"tagMatch": "n8n-v*",
+		"tagAnnotation": "n8n-nodes-panchannel ${version}",
+		"commitMessage": "chore: release n8n-nodes-panchannel ${version}"
+	},
+	"github": {
+		"releaseName": "n8n-nodes-panchannel ${version}"
+	}
+}
