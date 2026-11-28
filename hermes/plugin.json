@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "panchannel",
+  "version": "1.0.0",
+  "description": "Run PanChannel linear TV channels from your agent: schedule days, build channels from a topic and check what is on air, through PanChannel's hosted MCP server with your organization's API key.",
+  "author": {
+    "name": "PanChannel",
+    "url": "https://panchannel.com"
+  },
+  "homepage": "https://github.com/panchannel/panchannel-mcp/tree/main/hermes",
+  "repository": "https://github.com/panchannel/panchannel-mcp",
+  "keywords": [
+    "panchannel",
+    "tv",
+    "fast",
+    "linear",
+    "scheduling",
+    "playout",
+    "mcp"
+  ],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "config_schema": {
+        "api_key": {
+          "type": "secret",
+          "env": "PANCHANNEL_API_KEY",
+          "required": true,
+          "description": "Your PanChannel API key (pc_live_...). Create one on the Developer page of your PanChannel dashboard."
+        }
+      }
+    }
+  }
+}

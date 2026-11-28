@@ -60,6 +60,16 @@ every request. In Claude Code:
 Run this way it can't read files on your computer, so `upload_video` takes a URL. To upload from
 your computer, run the server yourself as below.
 
+### Hermes
+
+The official plugin connects Hermes to the hosted server and adds three skills (schedule a day,
+build a channel from a topic, check what is on air):
+
+    hermes plugins install panchannel/panchannel-mcp/hermes --enable
+    hermes plugins config panchannel
+
+The second command asks for your key. See [hermes/README.md](hermes/README.md).
+
 ### Claude Code, running it yourself
 
     claude mcp add panchannel \

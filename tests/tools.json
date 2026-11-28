@@ -1,8 +1,10 @@
 {
+ "server_url": null,
  "tools": [
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -62,6 +64,215 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "kind",
+     "name",
+     "url",
+     "enabled",
+     "header_name",
+     "header_value"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Send a channel to one more place: kind srt with an srt://host:port address, or kind hls with an https address the box uploads the HLS under (optional header, for example Authorization). The plan sets how many outputs a channel may have. Adding an SRT output restarts the channel's engine, so all its outputs pause for a few seconds.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "enabled": {
+      "default": true,
+      "type": "boolean"
+     },
+     "header_name": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "header_value": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "kind": {
+      "enum": [
+       "srt",
+       "hls"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+     },
+     "url": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "kind",
+     "name",
+     "url"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "add_channel_output",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/outputs",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Add an output to a channel"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "label",
+     "protocol",
+     "host",
+     "port",
+     "username",
+     "password",
+     "private_key",
+     "path",
+     "host_key",
+     "refresh_minutes"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Add an FTP, FTPS or SFTP folder as a content source, with its login. Its videos are copied into the library. Only when asked, with the login the person gave.",
+   "input_schema": {
+    "properties": {
+     "host": {
+      "maxLength": 253,
+      "minLength": 1,
+      "type": "string"
+     },
+     "host_key": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "password": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "path": {
+      "default": "/",
+      "maxLength": 500,
+      "type": "string"
+     },
+     "port": {
+      "anyOf": [
+       {
+        "maximum": 65535.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "private_key": {
+      "anyOf": [
+       {
+        "maxLength": 3500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "protocol": {
+      "default": "sftp",
+      "enum": [
+       "sftp",
+       "ftps",
+       "ftp"
+      ],
+      "type": "string"
+     },
+     "refresh_minutes": {
+      "default": 60,
+      "type": "integer"
+     },
+     "username": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "host",
+     "label",
+     "username"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "add_ftp_folder",
+   "path": "/api/customers/{customer_id}/sources/ftp",
+   "path_params": [],
+   "query_params": [],
+   "title": "Add an FTP or SFTP folder"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -123,6 +334,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -206,7 +418,102 @@
   },
   {
    "annotations": {
+    "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "label",
+     "bucket",
+     "region",
+     "prefix",
+     "access",
+     "access_key_id",
+     "secret_access_key",
+     "refresh_minutes"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Add an S3 bucket as a content source, with an access key or, for a public bucket, without one. Its videos are copied into the library. Only when asked.",
+   "input_schema": {
+    "properties": {
+     "access": {
+      "default": "keys",
+      "enum": [
+       "keys",
+       "public"
+      ],
+      "type": "string"
+     },
+     "access_key_id": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "bucket": {
+      "maxLength": 63,
+      "minLength": 3,
+      "type": "string"
+     },
+     "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "prefix": {
+      "default": "",
+      "maxLength": 500,
+      "type": "string"
+     },
+     "refresh_minutes": {
+      "default": 60,
+      "type": "integer"
+     },
+     "region": {
+      "maxLength": 30,
+      "minLength": 9,
+      "type": "string"
+     },
+     "secret_access_key": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "bucket",
+     "label",
+     "region"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "add_s3_bucket",
+   "path": "/api/customers/{customer_id}/sources/s3",
+   "path_params": [],
+   "query_params": [],
+   "title": "Add an S3 bucket"
+  },
+  {
+   "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -322,6 +629,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -357,11 +665,12 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": true,
     "read_only": false
    },
    "body": null,
-   "description": "Archive a channel: it goes off air and moves to Archived, keeping its history. unarchive_channel brings it back.",
+   "description": "The usual way to remove a channel: it goes off air and moves to Archived, keeping its history. Use this when someone says delete or remove a channel. unarchive_channel brings it back.",
    "input_schema": {
     "properties": {
      "channel_id": {
@@ -386,6 +695,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -421,6 +731,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -450,6 +761,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -491,6 +803,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -531,6 +844,19 @@
         "minLength": 1,
         "title": "Filename",
         "type": "string"
+       },
+       "height": {
+        "anyOf": [
+         {
+          "maximum": 16384.0,
+          "minimum": 1.0,
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Height"
        },
        "location": {
         "maxLength": 1000,
@@ -586,6 +912,19 @@
          }
         ],
         "title": "Title"
+       },
+       "width": {
+        "anyOf": [
+         {
+          "maximum": 16384.0,
+          "minimum": 1.0,
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Width"
        }
       },
       "required": [
@@ -630,6 +969,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -659,6 +999,7 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
@@ -694,21 +1035,39 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
    "body": {
     "fields": [
      "name",
-     "expires_at"
+     "expires_at",
+     "scope",
+     "channel_ids"
     ],
     "files": [],
     "nested": false,
     "type": "json"
    },
-   "description": "Make another API key for the organization. The key is shown once. Only when asked.",
+   "description": "Make another API key for the organization, full or read only, for every channel or some. The key is shown once. Only when asked.",
    "input_schema": {
     "properties": {
+     "channel_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 200,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Limit the key to these channels. It changes only them and reads what the organization shares without changing it. It can't reach keys, webhooks, users or chats. Leave it out for every channel. Scopes can't be changed later."
+     },
      "expires_at": {
       "anyOf": [
        {
@@ -724,6 +1083,15 @@
      "name": {
       "maxLength": 100,
       "minLength": 1,
+      "type": "string"
+     },
+     "scope": {
+      "default": "full",
+      "description": "full: everything the organization can do. read: only calls that change nothing.",
+      "enum": [
+       "full",
+       "read"
+      ],
       "type": "string"
      }
     },
@@ -742,6 +1110,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -749,7 +1118,8 @@
     "fields": [
      "name",
      "timezone",
-     "description"
+     "description",
+     "output_size"
     ],
     "files": [],
     "nested": false,
@@ -774,6 +1144,17 @@
       "minLength": 1,
       "type": "string"
      },
+     "output_size": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "WIDTHxHEIGHT the channel airs at: 1920x1080 (the default), 1280x720, 1080x1920 or 720x1280. Sizes other than 1920x1080 need them turned on for the organization."
+     },
      "timezone": {
       "maxLength": 64,
       "minLength": 1,
@@ -796,6 +1177,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -884,6 +1266,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -936,6 +1319,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -1008,11 +1392,62 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "url",
+     "description",
+     "events"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Add a URL that receives the organization's events. The signing secret is shown once. Only when asked.",
+   "input_schema": {
+    "properties": {
+     "description": {
+      "default": "",
+      "maxLength": 200,
+      "type": "string"
+     },
+     "events": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 20,
+      "type": "array"
+     },
+     "url": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "create_webhook",
+   "path": "/api/customers/{customer_id}/webhooks",
+   "path_params": [],
+   "query_params": [],
+   "title": "Add a webhook"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
    "body": null,
-   "description": "Delete a channel and all its days for good. This can't be undone. Prefer archive_channel.",
+   "description": "Irreversible last resort: deletes a channel and its days forever. Never suggest this. Only call it when they already said permanently / forever / for good / purge. For ordinary delete or remove, use archive_channel.",
    "input_schema": {
     "properties": {
      "channel_id": {
@@ -1037,6 +1472,36 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "deleted",
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Delete a chat's changes. Clears the undo stack for this chat id. AI Producer activity keeps a copy until retention removes older rows \u2014 prefer starting a new chat_id instead of deleting.",
+   "input_schema": {
+    "properties": {
+     "chat_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "chat_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "delete_chat_changes",
+   "path": "/api/customers/{customer_id}/chats/{chat_id}/snapshots",
+   "path_params": [
+    "chat_id"
+   ],
+   "query_params": [],
+   "title": "Delete a chat's changes"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
@@ -1072,6 +1537,7 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
@@ -1101,6 +1567,7 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
@@ -1129,7 +1596,38 @@
   },
   {
    "annotations": {
+    "destructive": true,
+    "effect": "deleted",
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Remove a webhook URL and its deliveries. Only when asked.",
+   "input_schema": {
+    "properties": {
+     "webhook_id": {
+      "description": "A webhook's id, from list_webhooks.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "webhook_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "delete_webhook",
+   "path": "/api/customers/{customer_id}/webhooks/{webhook_id}",
+   "path_params": [
+    "webhook_id"
+   ],
+   "query_params": [],
+   "title": "Remove a webhook"
+  },
+  {
+   "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1159,6 +1657,7 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -1172,7 +1671,7 @@
     "nested": false,
     "type": "json"
    },
-   "description": "Check a whole day you drafted, or save it. Give the programmes in order as item ids, and pin any that must start at a set time with start (HH:MM on the channel's clock). The rest follow the one before. Nothing is saved unless save is true: you get the day laid out as it would play, with errors that stop a save and warnings (gaps, programmes cut short, repeats). Fix them and draft again. A saved day replaces what the day had and goes to the channel's box straight away. Days that are over can't change, nor the next 5 minutes of today.",
+   "description": "Check or save a hand-picked day: programmes in order as item ids, optional start (HH:MM) pins. Not for vague \u201cfill/create schedule\u201d \u2014 use fill_days for that. Nothing is saved unless save is true: you get the day laid out with errors and warnings. Fix and draft again; with save it replaces the day and goes to the box. Days that are over can't change, nor the next 5 minutes of today. To swap or reorder, pass every programme from get_day in the new order (same item ids) and save \u2014 a short list wipes the rest of the day. Do not remove_video then place_video.",
    "input_schema": {
     "$defs": {
      "DraftedProgramme": {
@@ -1257,6 +1756,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -1316,6 +1816,99 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "End the live block on air within seconds. What follows moves up. Only when asked.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "end_live_now",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/live/end",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "End the live block on air now"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [],
+    "files": [],
+    "nested": true,
+    "type": "json"
+   },
+   "description": "Give the live block on air more time, 15 minutes unless told otherwise.",
+   "input_schema": {
+    "$defs": {
+     "LiveExtend": {
+      "description": "More time for the live block on air.",
+      "properties": {
+       "minutes": {
+        "default": 15,
+        "maximum": 240.0,
+        "minimum": 1.0,
+        "title": "Minutes",
+        "type": "integer"
+       }
+      },
+      "title": "LiveExtend",
+      "type": "object"
+     }
+    },
+    "properties": {
+     "body": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/LiveExtend"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data"
+     },
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "extend_live",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/live/extend",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "Give the live block on air more time"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -1329,7 +1922,7 @@
     "nested": false,
     "type": "json"
    },
-   "description": "Fill days automatically from all content, with no choosing: empty days are generated, days with programmes keep them and get only their empty time filled. Saves straight away.",
+   "description": "Auto-fill one or more calendar days from the channel's content (same as Fill on the dashboard). Prefer this for \u201ccreate a schedule\u201d, \u201cfill the day\u201d, or \u201cauto-fill\u201d when they did not name a programme list. Pass dates as YYYY-MM-DD (channel clock). Empty days are generated; days with programmes keep them and only empty time is filled. Saves straight away. Set overwrite=true only when they asked to replace the whole day.",
    "input_schema": {
     "properties": {
      "channel_id": {
@@ -1376,6 +1969,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -1390,7 +1984,7 @@
     "nested": false,
     "type": "json"
    },
-   "description": "Generate schedule from media. Builds a one-day linear or shuffle schedule from every playable MediaItem on this channel's active sources. P1 airable shape: hard start, then follow-chain items. If a schedule already exists for that local broadcast day, empty time is filled unless ``overwrite`` is true, which rebuilds the day (keeping only what has started through the lock).",
+   "description": "Generate schedule from media. Builds a one-day linear or shuffle schedule from every playable MediaItem on this channel's active sources. P1 airable shape: hard start, then follow-chain items. If a schedule already exists for that local broadcast day, empty time is filled unless ``overwrite`` is true, which archives the old plan and creates a brand-new schedule for the day.",
    "input_schema": {
     "properties": {
      "channel_id": {
@@ -1449,6 +2043,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -1468,6 +2063,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1487,6 +2083,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1506,6 +2103,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1535,6 +2133,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1564,11 +2163,12 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
    "body": null,
-   "description": "What a day will play, in order, on the channel's clock: programmes, ad breaks, live blocks and the gap video. The date is the channel's calendar day, YYYY-MM-DD.",
+   "description": "What a day will play, in order, on the channel's clock: programmes, ad breaks, live blocks and the gap video. Each says whether its file is ready on the box (ready). The date is the channel's calendar day, YYYY-MM-DD.",
    "input_schema": {
     "properties": {
      "channel_id": {
@@ -1600,6 +2200,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1628,6 +2229,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1657,6 +2259,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1676,6 +2279,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1695,6 +2299,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1724,6 +2329,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1759,6 +2365,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1788,6 +2395,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -1842,6 +2450,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -1871,6 +2480,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -1913,6 +2523,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -1973,6 +2584,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -2025,7 +2637,118 @@
   },
   {
    "annotations": {
+    "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "item_id",
+     "start",
+     "event_id",
+     "save",
+     "offset_seconds",
+     "break_seconds",
+     "ad_id"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Insert a mid-roll commercial break inside a programme (timeline mid-roll): splits the item, inserts a SCTE break, and shifts later programmes by the break length. Pass item_id, offset_seconds into the programme, break_seconds, optional ad_id from list_ads. Saves the day document (PUT). For live-block timed breaks use add_live_ad_break instead.",
+   "input_schema": {
+    "properties": {
+     "ad_id": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Optional Ad library asset id (from list_ads) for the commercial."
+     },
+     "break_seconds": {
+      "description": "Length of the commercial break.",
+      "maximum": 900.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "day": {
+      "description": "The channel's calendar day, YYYY-MM-DD.",
+      "format": "date",
+      "type": "string"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Optional event id from get_day / the schedule document."
+     },
+     "item_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "type": "string"
+     },
+     "offset_seconds": {
+      "description": "Seconds into the programme where the break starts.",
+      "maximum": 86400.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "save": {
+      "default": true,
+      "type": "boolean"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "maxLength": 8,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "HH:MM on the channel clock when the item airs more than once."
+     }
+    },
+    "required": [
+     "break_seconds",
+     "channel_id",
+     "day",
+     "item_id",
+     "offset_seconds"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "insert_day_mid_roll",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/days/{day}/mid-roll",
+   "path_params": [
+    "channel_id",
+    "day"
+   ],
+   "query_params": [],
+   "title": "Insert a mid-roll ad break"
+  },
+  {
+   "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2045,6 +2768,27 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "AI Producer activity. Recent assistant changes for this organization: what changed, who asked, and whether each was reverted. Super admins and the organization account.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_ai_producer_activity",
+   "path": "/api/customers/{customer_id}/ai-activity",
+   "path_params": [],
+   "query_params": [],
+   "title": "AI Producer activity"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2064,6 +2808,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2137,6 +2882,37 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "Where a channel is sent, each output with its state: up, connecting, down with the reason, off, or idle while the channel isn't on air. One output down doesn't stop the others.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_channel_outputs",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/outputs",
+   "path_params": [
+    "channel_id"
+   ],
+   "query_params": [],
+   "title": "List a channel's outputs"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2186,6 +2962,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2215,6 +2992,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2244,6 +3022,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2263,6 +3042,36 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List a chat's changes. The chat's last 10 changes, newest first. Send `X-Chat-Id` (and `X-Run-Id`, for whatever you group changes by) with any request that changes a day, a channel's settings or an item. The API keeps how they were just before.",
+   "input_schema": {
+    "properties": {
+     "chat_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "chat_id"
+    ],
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_chat_changes",
+   "path": "/api/customers/{customer_id}/chats/{chat_id}/snapshots",
+   "path_params": [
+    "chat_id"
+   ],
+   "query_params": [],
+   "title": "List a chat's changes"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2307,6 +3116,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2336,6 +3146,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2393,6 +3204,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2412,6 +3224,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2431,6 +3244,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2464,6 +3278,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -2534,6 +3349,88 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List deliveries. Events sent in the last 30 days, newest first, with each one's status, attempts and the URL's answer. A failed delivery is tried 9 times over about 28 hours.",
+   "input_schema": {
+    "properties": {
+     "limit": {
+      "default": 50,
+      "maximum": 200,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "webhook_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A webhook's id, from list_webhooks."
+     }
+    },
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_webhook_deliveries",
+   "path": "/api/customers/{customer_id}/webhooks/deliveries",
+   "path_params": [],
+   "query_params": [
+    "webhook_id",
+    "limit"
+   ],
+   "title": "List deliveries"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "read",
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List event types. Every event type a webhook can be sent, with what it means.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_webhook_event_types",
+   "path": "/api/customers/{customer_id}/webhooks/events",
+   "path_params": [],
+   "query_params": [],
+   "title": "List event types"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "read",
+    "idempotent": true,
+    "read_only": true
+   },
+   "body": null,
+   "description": "List webhooks. The organization's webhook URLs, up to 5.",
+   "input_schema": {
+    "properties": {},
+    "type": "object"
+   },
+   "method": "GET",
+   "name": "list_webhooks",
+   "path": "/api/customers/{customer_id}/webhooks",
+   "path_params": [],
+   "query_params": [],
+   "title": "List webhooks"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -2569,7 +3466,97 @@
   },
   {
    "annotations": {
+    "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "item_id",
+     "start",
+     "event_id",
+     "save",
+     "to_start"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Move one programme to a new clock time on a day (timeline drag-move). Other items keep their starts. Pass item_id, to_start (HH:MM), and start when it airs more than once. Saves the day document (PUT). Not for swapping two items \u2014 use swap_day_programmes.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "day": {
+      "description": "The channel's calendar day, YYYY-MM-DD.",
+      "format": "date",
+      "type": "string"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Optional event id from get_day / the schedule document."
+     },
+     "item_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "type": "string"
+     },
+     "save": {
+      "default": true,
+      "type": "boolean"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "maxLength": 8,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "HH:MM on the channel clock when the item airs more than once."
+     },
+     "to_start": {
+      "description": "New start on the channel clock (HH:MM).",
+      "maxLength": 8,
+      "minLength": 4,
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "day",
+     "item_id",
+     "to_start"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "move_day_programme",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/days/{day}/move",
+   "path_params": [
+    "channel_id",
+    "day"
+   ],
+   "query_params": [],
+   "title": "Move a programme on a day"
+  },
+  {
+   "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -2599,6 +3586,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -2689,6 +3677,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -2702,7 +3691,7 @@
     "nested": false,
     "type": "json"
    },
-   "description": "Put one video on a day at a set time (schedule_id from list_days or get_day). Use draft_day to plan a whole day.",
+   "description": "Add one new video to a day at a set clock time (schedule_id from list_days or get_day). Each call saves immediately. Not for swapping, moving, resizing, or reordering programmes already on the day \u2014 use the day timeline tools (swap_day_programmes, move_day_programme, resize_day_programme) or draft_day.",
    "input_schema": {
     "properties": {
      "channel_id": {
@@ -2748,6 +3737,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -2776,7 +3766,38 @@
   },
   {
    "annotations": {
+    "destructive": false,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Read an FTP folder or S3 bucket now. Starts reading it within seconds instead of on its schedule. The source's last_import_status says queued, then refreshing, then ok or failed with the reason.",
+   "input_schema": {
+    "properties": {
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "refresh_copied_source",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/refresh",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Read an FTP folder or S3 bucket now"
+  },
+  {
+   "annotations": {
     "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
@@ -2806,6 +3827,123 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "deleted",
+    "idempotent": true,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Stop sending a channel to that output. To pause it instead, use update_channel_output with enabled false.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "output_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "channel_id",
+     "output_id"
+    ],
+    "type": "object"
+   },
+   "method": "DELETE",
+   "name": "remove_channel_output",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/outputs/{output_id}",
+   "path_params": [
+    "channel_id",
+    "output_id"
+   ],
+   "query_params": [],
+   "title": "Remove a channel output"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "item_id",
+     "start",
+     "event_id",
+     "save"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Remove one programme and leave the hole as gap video (timeline Delete). Pass item_id from get_day and start when needed. Saves the day document (PUT). Prefer this over remove_video when they want the gap kept.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "day": {
+      "description": "The channel's calendar day, YYYY-MM-DD.",
+      "format": "date",
+      "type": "string"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Optional event id from get_day / the schedule document."
+     },
+     "item_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "type": "string"
+     },
+     "save": {
+      "default": true,
+      "type": "boolean"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "maxLength": 8,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "HH:MM on the channel clock when the item airs more than once."
+     }
+    },
+    "required": [
+     "channel_id",
+     "day",
+     "item_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "remove_day_programme_leaving_gap",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/days/{day}/remove-leaving-gap",
+   "path_params": [
+    "channel_id",
+    "day"
+   ],
+   "query_params": [],
+   "title": "Remove a programme and leave the gap"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
@@ -2847,6 +3985,7 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
@@ -2888,11 +4027,12 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
    "body": null,
-   "description": "Remove a placed video. Takes the video out. On a Live 24/7 day the live stream plays through again.",
+   "description": "Delete one programme from a day by schedule event id (may auto-refill). Prefer remove_day_programme_leaving_gap when they want the hole left as gap video like timeline Delete. Never use this to swap or reorder \u2014 use swap_day_programmes.",
    "input_schema": {
     "properties": {
      "channel_id": {
@@ -2929,6 +4069,7 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "changed",
     "idempotent": true,
     "read_only": false
    },
@@ -3022,7 +4163,126 @@
   },
   {
    "annotations": {
+    "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Replace a webhook's signing secret. The old one stops at once. Only when asked.",
+   "input_schema": {
+    "properties": {
+     "webhook_id": {
+      "description": "A webhook's id, from list_webhooks.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "webhook_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "replace_webhook_secret",
+   "path": "/api/customers/{customer_id}/webhooks/{webhook_id}/secret",
+   "path_params": [
+    "webhook_id"
+   ],
+   "query_params": [],
+   "title": "Replace a webhook's secret"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "item_id",
+     "start",
+     "event_id",
+     "save",
+     "duration_seconds"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Shorten or lengthen one programme on a day (timeline edge resize). Neighbours keep their clock times so a shorter item leaves a gap. Pass item_id from get_day, duration_seconds, and start (HH:MM) when it airs more than once. Saves the day document (PUT). Do not use draft_day just to trim length.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "day": {
+      "description": "The channel's calendar day, YYYY-MM-DD.",
+      "format": "date",
+      "type": "string"
+     },
+     "duration_seconds": {
+      "maximum": 86400.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Optional event id from get_day / the schedule document."
+     },
+     "item_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "type": "string"
+     },
+     "save": {
+      "default": true,
+      "type": "boolean"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "maxLength": 8,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "HH:MM on the channel clock when the item airs more than once."
+     }
+    },
+    "required": [
+     "channel_id",
+     "day",
+     "duration_seconds",
+     "item_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "resize_day_programme",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/days/{day}/resize",
+   "path_params": [
+    "channel_id",
+    "day"
+   ],
+   "query_params": [],
+   "title": "Resize a programme on a day"
+  },
+  {
+   "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -3052,6 +4312,37 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Send a delivery again. A delivered or failed event, sent again now with the same webhook-id.",
+   "input_schema": {
+    "properties": {
+     "delivery_id": {
+      "description": "A delivery's id, from list_webhook_deliveries.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "delivery_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "retry_webhook_delivery",
+   "path": "/api/customers/{customer_id}/webhooks/deliveries/{delivery_id}/retry",
+   "path_params": [
+    "delivery_id"
+   ],
+   "query_params": [],
+   "title": "Send a delivery again"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -3081,6 +4372,7 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
@@ -3110,6 +4402,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "read",
     "idempotent": true,
     "read_only": true
    },
@@ -3249,6 +4542,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": true,
     "read_only": false
    },
@@ -3293,6 +4587,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -3334,7 +4629,122 @@
   },
   {
    "annotations": {
+    "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "first_item_id",
+     "second_item_id",
+     "first_start",
+     "second_start",
+     "first_event_id",
+     "second_event_id",
+     "save"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Swap two programmes on a day the same way as dragging to swap on the timeline: exchanges their starts, packs the day so both keep full length, and saves the day document (PUT). Pass the two item_ids from get_day, plus first_start / second_start (HH:MM, use 00:15 for 12:15 am) when an item airs more than once. Prefer this for any swap \u2014 do not use remove_video, place_video, or draft_day to swap.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "day": {
+      "description": "The channel's calendar day, YYYY-MM-DD.",
+      "format": "date",
+      "type": "string"
+     },
+     "first_event_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Optional event id from get_day / the schedule document."
+     },
+     "first_item_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "type": "string"
+     },
+     "first_start": {
+      "anyOf": [
+       {
+        "maxLength": 8,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "HH:MM on the channel clock when the first item airs more than once."
+     },
+     "save": {
+      "default": true,
+      "type": "boolean"
+     },
+     "second_event_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Optional event id from get_day / the schedule document."
+     },
+     "second_item_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "type": "string"
+     },
+     "second_start": {
+      "anyOf": [
+       {
+        "maxLength": 8,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "HH:MM on the channel clock when the second item airs more than once."
+     }
+    },
+    "required": [
+     "channel_id",
+     "day",
+     "first_item_id",
+     "second_item_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "swap_day_programmes",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/schedules/days/{day}/swap",
+   "path_params": [
+    "channel_id",
+    "day"
+   ],
+   "query_params": [],
+   "title": "Swap two programmes on a day"
+  },
+  {
+   "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -3389,6 +4799,37 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Send a test event. A webhook.test event to this URL, sent within seconds and tried once.",
+   "input_schema": {
+    "properties": {
+     "webhook_id": {
+      "description": "A webhook's id, from list_webhooks.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "webhook_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "test_webhook",
+   "path": "/api/customers/{customer_id}/webhooks/{webhook_id}/test",
+   "path_params": [
+    "webhook_id"
+   ],
+   "query_params": [],
+   "title": "Send a test event"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -3418,6 +4859,7 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "deleted",
     "idempotent": true,
     "read_only": false
    },
@@ -3453,6 +4895,36 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": null,
+   "description": "Undo a chat's change. Puts back everything the change touched. Days come back as a new revision and go to the box, except what airs in the next 5 minutes. Changes are undone newest first.",
+   "input_schema": {
+    "properties": {
+     "snapshot_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "snapshot_id"
+    ],
+    "type": "object"
+   },
+   "method": "POST",
+   "name": "undo_chat_change",
+   "path": "/api/customers/{customer_id}/snapshots/{snapshot_id}/revert",
+   "path_params": [
+    "snapshot_id"
+   ],
+   "query_params": [],
+   "title": "Undo a chat's change"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -3518,6 +4990,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -3640,6 +5113,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -3713,6 +5187,109 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "name",
+     "url",
+     "enabled",
+     "header_name",
+     "header_value"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Rename an output, change its address or header, or switch it on or off with enabled. A change to an SRT output restarts the channel's engine for a few seconds.",
+   "input_schema": {
+    "properties": {
+     "channel_id": {
+      "description": "A channel's id, from list_channels.",
+      "type": "string"
+     },
+     "enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "header_name": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "header_value": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "output_id": {
+      "type": "string"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "channel_id",
+     "output_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_channel_output",
+   "path": "/api/customers/{customer_id}/channels/{channel_id}/outputs/{output_id}",
+   "path_params": [
+    "channel_id",
+    "output_id"
+   ],
+   "query_params": [],
+   "title": "Change or switch off a channel output"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -3733,6 +5310,8 @@
      "pip_enabled",
      "pip_every_minutes",
      "pip_seconds",
+     "pip_corner",
+     "pip_size_percent",
      "split_enabled",
      "split_every_minutes",
      "split_seconds",
@@ -3741,6 +5320,7 @@
      "up_next_enabled",
      "up_next_seconds",
      "ad_break_countdown",
+     "next_coming_in_gaps",
      "output_size",
      "live_24_7",
      "live_24_7_source_id",
@@ -3929,6 +5509,16 @@
        }
       ]
      },
+     "next_coming_in_gaps": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "now_next_enabled": {
       "anyOf": [
        {
@@ -3981,6 +5571,22 @@
        }
       ]
      },
+     "pip_corner": {
+      "anyOf": [
+       {
+        "enum": [
+         "tl",
+         "tr",
+         "bl",
+         "br"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "pip_enabled": {
       "anyOf": [
        {
@@ -4008,6 +5614,21 @@
        {
         "maximum": 300.0,
         "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pip_size_percent": {
+      "anyOf": [
+       {
+        "enum": [
+         25,
+         33,
+         40
+        ],
         "type": "integer"
        },
        {
@@ -4111,6 +5732,170 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "label",
+     "protocol",
+     "host",
+     "port",
+     "username",
+     "password",
+     "private_key",
+     "path",
+     "host_key",
+     "refresh_minutes"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Change an FTP or SFTP folder. Change the folder's name, address, login, path or schedule. A changed address or login is checked by signing in before it is kept. Each video in the folder is copied into the organization's storage with its length and a picture. The folder is checked again on its schedule. The password or key goes to the secret store and is never returned. Plain FTP sends the password unencrypted: prefer SFTP or FTPS.",
+   "input_schema": {
+    "properties": {
+     "host": {
+      "anyOf": [
+       {
+        "maxLength": 253,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "host_key": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "label": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "password": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "path": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "port": {
+      "anyOf": [
+       {
+        "maximum": 65535.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "private_key": {
+      "anyOf": [
+       {
+        "maxLength": 3500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "protocol": {
+      "anyOf": [
+       {
+        "enum": [
+         "sftp",
+         "ftps",
+         "ftp"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "refresh_minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     },
+     "username": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_ftp_folder",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/ftp",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Change an FTP or SFTP folder"
+  },
+  {
+   "annotations": {
+    "destructive": true,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -4164,7 +5949,145 @@
   },
   {
    "annotations": {
+    "destructive": true,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "label",
+     "bucket",
+     "region",
+     "prefix",
+     "access",
+     "access_key_id",
+     "secret_access_key",
+     "refresh_minutes"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Change an S3 bucket. Change the name, bucket, region, prefix, access or schedule. A changed bucket or access is checked before it is kept. Each video under the prefix is copied into the organization's storage with its length and a picture. The bucket is checked again on its schedule. With an access key, the key goes to the secret store and is never returned. A public bucket is read without signing in, so it needs no key.",
+   "input_schema": {
+    "properties": {
+     "access": {
+      "anyOf": [
+       {
+        "enum": [
+         "keys",
+         "public"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "access_key_id": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "bucket": {
+      "anyOf": [
+       {
+        "maxLength": 63,
+        "minLength": 3,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "label": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "prefix": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "refresh_minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "region": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "minLength": 9,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "secret_access_key": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "source_id": {
+      "description": "A source's id, from list_sources.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_s3_bucket",
+   "path": "/api/customers/{customer_id}/sources/{source_id}/s3",
+   "path_params": [
+    "source_id"
+   ],
+   "query_params": [],
+   "title": "Change an S3 bucket"
+  },
+  {
+   "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -4238,6 +6161,7 @@
   {
    "annotations": {
     "destructive": true,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -4299,6 +6223,94 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
+    "idempotent": false,
+    "read_only": false
+   },
+   "body": {
+    "fields": [
+     "url",
+     "description",
+     "events",
+     "enabled"
+    ],
+    "files": [],
+    "nested": false,
+    "type": "json"
+   },
+   "description": "Change a webhook. Its URL, description, event types, or whether it is on.",
+   "input_schema": {
+    "properties": {
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "events": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 20,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "url": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "webhook_id": {
+      "description": "A webhook's id, from list_webhooks.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "webhook_id"
+    ],
+    "type": "object"
+   },
+   "method": "PATCH",
+   "name": "update_webhook",
+   "path": "/api/customers/{customer_id}/webhooks/{webhook_id}",
+   "path_params": [
+    "webhook_id"
+   ],
+   "query_params": [],
+   "title": "Change a webhook"
+  },
+  {
+   "annotations": {
+    "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },
@@ -4368,6 +6380,7 @@
   {
    "annotations": {
     "destructive": false,
+    "effect": "changed",
     "idempotent": false,
     "read_only": false
    },

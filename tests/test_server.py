@@ -246,6 +246,19 @@ async def test_a_day_keeps_the_ids_a_follow_up_needs(api):
     }  # fmt: skip
 
 
+async def test_a_day_says_which_files_are_not_on_the_box_yet(api):
+    api.answer("GET", "/api/customers/org-a/channels/ch/schedules/days/2026-11-20",
+               json={"date": "2026-11-20", "timezone": "UTC", "schedule_id": "sch-1",
+                     "programmes": [
+                         {"start": "06:00:00", "end": "07:00:00", "title": "Bass", "ready": True},
+                         {"start": "07:00:00", "end": "08:00:00", "title": "Elk", "ready": False},
+                         {"start": "08:00:00", "end": "09:00:00", "title": "Owl", "ready": None},
+                     ]})  # fmt: skip
+    _, text = await call(api, "get_day", {"channel_id": "ch", "day": "2026-11-20"})
+
+    assert [slot.get("ready") for slot in json.loads(text)["programmes"]] == [None, False, None]
+
+
 async def test_upload_video_puts_the_file_without_the_key_and_adds_it(api, tmp_path):
     video = tmp_path / "Moose Calling.mp4"
     video.write_bytes(b"\x00" * 2048)

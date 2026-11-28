@@ -91,6 +91,9 @@ def slot(row: dict[str, Any]) -> dict[str, Any]:
         out["position"] = row["position"]
     if row.get("pinned"):
         out["pinned"] = True
+    # Only when its file isn't on the box yet: then it would air black.
+    if row.get("ready") is False:
+        out["ready"] = False
     return {key: value for key, value in out.items() if value is not None}
 
 
