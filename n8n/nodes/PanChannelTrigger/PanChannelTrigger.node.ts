@@ -76,7 +76,7 @@ export class PanChannelTrigger implements INodeType {
 			},
 			{
 				displayName:
-					'Send test on the Developer page of the PanChannel dashboard runs the workflow with a webhook.test event',
+					"To try it, sign in to PanChannel as the organization and open Developer, then Webhooks. Send test next to this workflow's webhook runs the workflow with a webhook.test event.",
 				name: 'notice',
 				type: 'notice',
 				default: '',

@@ -23,7 +23,7 @@ export async function apiRequest(
 	this: Context,
 	method: IHttpRequestMethods,
 	path: string,
-	options: { qs?: IDataObject; body?: IDataObject } = {},
+	options: { qs?: IDataObject; body?: IDataObject | FormData } = {},
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any> {
 	const base = await baseUrl.call(this);
@@ -37,21 +37,33 @@ export async function apiRequest(
 			json: true,
 		});
 	} catch (error) {
-		throw new NodeApiError(this.getNode(), error as JsonObject, {
-			message: apiMessage(error) ?? undefined,
-		});
+		const message = apiMessage(error);
+		// n8n has usually wrapped it already, and a wrapped error is handed back as it is: the
+		// reason goes onto it so the person sees what PanChannel said rather than a generic line.
+		if (message && error instanceof NodeApiError) error.message = message;
+		throw new NodeApiError(this.getNode(), error as JsonObject, { message: message ?? undefined });
 	}
 }
 
 /** The reason PanChannel gave for refusing a call, when it gave one. */
 export function apiMessage(error: unknown): string | null {
+	type Answer = { body?: unknown; data?: unknown };
 	const found = error as {
-		response?: { body?: unknown; data?: unknown };
-		cause?: { response?: { data?: unknown } };
-		description?: unknown;
+		response?: Answer;
+		cause?: { response?: Answer; cause?: { response?: Answer } };
+		context?: { data?: unknown };
 	};
-	const body = found?.response?.body ?? found?.response?.data ?? found?.cause?.response?.data;
-	const detail = (body as { detail?: unknown } | undefined)?.detail;
+	const answers = [
+		found?.response?.body,
+		found?.response?.data,
+		found?.cause?.response?.data,
+		found?.cause?.response?.body,
+		found?.cause?.cause?.response?.data,
+		found?.context?.data,
+	];
+	const detail = answers
+		.map((answer) => (answer as { detail?: unknown } | undefined)?.detail)
+		.find((value) => value !== undefined);
 	if (typeof detail === 'string') return detail;
 	if (Array.isArray(detail) && detail.length) {
 		return detail
@@ -90,7 +102,7 @@ export async function callTool(
 	this: Context,
 	tool: ToolRoute,
 	values: Record<string, string>,
-	options: { qs?: IDataObject; body?: IDataObject } = {},
+	options: { qs?: IDataObject; body?: IDataObject | FormData } = {},
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any> {
 	return await apiRequest.call(this, tool.method, fillPath(tool.path, values), options);

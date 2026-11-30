@@ -27,10 +27,10 @@ test('lists accept commas, new lines or a JSON array', () => {
 test('values go to the path, the query or the body, and empty optional ones are left out', () => {
 	const call = placeValues(
 		[
-			{ param: 'channelId', key: 'channel_id', in: 'path', kind: 'channel', top: true },
-			{ param: 'q', key: 'q', in: 'query', kind: 'string', top: false },
-			{ param: 'name', key: 'name', in: 'body', kind: 'string', top: false },
-			{ param: 'dates', key: 'dates', in: 'body', kind: 'list', top: true },
+			{ param: 'channelId', field: 'channel_id', in: 'path', kind: 'channel', top: true },
+			{ param: 'q', field: 'q', in: 'query', kind: 'string', top: false },
+			{ param: 'name', field: 'name', in: 'body', kind: 'string', top: false },
+			{ param: 'dates', field: 'dates', in: 'body', kind: 'list', top: true },
 		],
 		(field) =>
 			({ channelId: 'ch 1', q: '', name: 'News', dates: '2026-12-01,2026-12-02' })[field.param],
@@ -39,6 +39,7 @@ test('values go to the path, the query or the body, and empty optional ones are 
 	assert.deepEqual(call, {
 		path: { customer_id: ORG, channel_id: 'ch 1' },
 		qs: {},
+		files: {},
 		body: { name: 'News', dates: ['2026-12-01', '2026-12-02'] },
 	});
 	assert.equal(
@@ -85,7 +86,7 @@ test('the organization is asked once for many items', async () => {
 	);
 });
 
-test('checking a day sends the programmes as JSON and save as asked', async () => {
+test('checking a day sends the programs as JSON and save as asked', async () => {
 	const path = `POST /api/customers/${ORG}/channels/ch-1/schedules/days/2026-12-01/draft`;
 	const { out, calls } = await run({ [path]: { ok: true, saved: false } }, [
 		{
@@ -93,7 +94,7 @@ test('checking a day sends the programmes as JSON and save as asked', async () =
 			operation: 'draft',
 			channelId: 'ch-1',
 			day: '2026-12-01',
-			programmes: '[{"item_id": "i1", "start": "18:00"}, {"item_id": "i2"}]',
+			programs: '[{"item_id": "i1", "start": "18:00"}, {"item_id": "i2"}]',
 			save: false,
 			additionalFields: { name: 'Friday' },
 		},
@@ -108,9 +109,10 @@ test('checking a day sends the programmes as JSON and save as asked', async () =
 
 test('Get Many pages through content until the limit and returns one item per row', async () => {
 	const path = `GET /api/customers/${ORG}/items`;
-	const pages = { 1: [{ id: 1 }, { id: 2 }], 2: [{ id: 3 }, { id: 4 }], 3: [{ id: 5 }] };
+	const all = [1, 2, 3, 4, 5].map((id) => ({ id }));
+	const page = (qs) => all.slice((qs.page - 1) * qs.page_size, qs.page * qs.page_size);
 	const { out, calls } = await run(
-		{ [path]: (options) => ({ items: pages[options.qs.page], pages: 3, total: 5 }) },
+		{ [path]: (options) => ({ items: page(options.qs), total: 5 }) },
 		[
 			{
 				resource: 'content',
@@ -127,7 +129,7 @@ test('Get Many pages through content until the limit and returns one item per ro
 	);
 	assert.deepEqual(
 		calls.map((call) => call.qs.page),
-		[1, 2],
+		[1],
 	);
 	assert.equal(calls[0].qs.tag, 'news');
 	assert.equal(calls[0].qs.page_size, 3);
@@ -206,4 +208,117 @@ test('a refusal carries the reason PanChannel gave', async () => {
 		throw error;
 	};
 	await assert.rejects(new PanChannel().execute.call(context), /Your plan does not allow pausing/);
+});
+
+test('a file operation sends a form with the input file and the other fields', async () => {
+	const path = `POST /api/customers/${ORG}/channels/ch-1/schedules/import-epg`;
+	const file = Buffer.from('<tv></tv>');
+	const { calls } = await run(
+		{ [path]: { imported: 3 } },
+		[
+			{
+				resource: 'schedule',
+				operation: 'importEpg',
+				channelId: 'ch-1',
+				binaryPropertyName: 'data',
+				additionalFields: { replace: true, xmltvChannel: 'news.example' },
+			},
+		],
+		{
+			assertBinaryData: () => ({ fileName: 'guide.xml', mimeType: 'application/xml' }),
+			getBinaryDataBuffer: async () => file,
+		},
+	);
+	const body = calls[0].body;
+	assert.ok(body instanceof FormData);
+	const sent = body.get('file');
+	assert.equal(sent.name, 'guide.xml');
+	assert.equal(sent.type, 'application/xml');
+	assert.equal(Buffer.from(await sent.arrayBuffer()).toString(), '<tv></tv>');
+	assert.equal(body.get('replace'), 'true');
+	assert.equal(body.get('xmltv_channel'), 'news.example');
+});
+
+test('extending a live block sends its minutes as the body', async () => {
+	const path = `POST /api/customers/${ORG}/channels/ch-1/live/extend`;
+	const { calls } = await run({ [path]: { ok: true } }, [
+		{ resource: 'live', operation: 'extend', channelId: 'ch-1', additionalFields: { minutes: 30 } },
+	]);
+	assert.deepEqual(calls[0].body, { minutes: 30 });
+});
+
+test('a list that pages by its total and names its rows changes is read to the end', async () => {
+	const path = `GET /api/customers/${ORG}/item-changes`;
+	const all = [1, 2, 3].map((id) => ({ id }));
+	const page = (qs) => all.slice((qs.page - 1) * qs.page_size, qs.page * qs.page_size);
+	const { out, calls } = await run(
+		{ [path]: (options) => ({ changes: page(options.qs), total: 3, page: options.qs.page }) },
+		[{ resource: 'content', operation: 'getChanges', returnAll: true, additionalFields: {} }],
+	);
+	assert.deepEqual(
+		out.map((item) => item.json.id),
+		[1, 2, 3],
+	);
+	assert.equal(calls.length, 1);
+});
+
+test("a list with the API's own limit gives every row it answers with", async () => {
+	const path = `GET /api/customers/${ORG}/webhooks/deliveries`;
+	const { out, calls } = await run({ [path]: [{ id: 'd1' }, { id: 'd2' }] }, [
+		{ resource: 'webhook', operation: 'getDeliveries', additionalFields: { limit: 2 } },
+	]);
+	assert.deepEqual(
+		out.map((item) => item.json.id),
+		['d1', 'd2'],
+	);
+	assert.equal(calls[0].qs.limit, 2);
+});
+
+test('Return All reads every page of a long list', async () => {
+	const path = `GET /api/customers/${ORG}/items`;
+	const all = Array.from({ length: 250 }, (_, index) => ({ id: index + 1 }));
+	const page = (qs) => all.slice((qs.page - 1) * qs.page_size, qs.page * qs.page_size);
+	const { out, calls } = await run(
+		{ [path]: (options) => ({ items: page(options.qs), total: 250 }) },
+		[{ resource: 'content', operation: 'getAll', returnAll: true, additionalFields: {} }],
+	);
+	assert.equal(out.length, 250);
+	assert.deepEqual(
+		calls.map((call) => [call.qs.page, call.qs.page_size]),
+		[
+			[1, 100],
+			[2, 100],
+			[3, 100],
+		],
+	);
+});
+
+test('a text answer and a list of plain values still give n8n object items', async () => {
+	const catalog = await run({ [`GET /api/customers/${ORG}/channels/ch-1/mrss`]: '<rss></rss>' }, [
+		{ resource: 'channel', operation: 'getCatalog', channelId: 'ch-1' },
+	]);
+	assert.deepEqual(catalog.out[0].json, { data: '<rss></rss>' });
+	const kinds = await run(
+		{ [`GET /api/customers/${ORG}/sources/kinds`]: ['MRSSFeed', 'UploadedVideos'] },
+		[{ resource: 'source', operation: 'getKinds', returnAll: true }],
+	);
+	assert.deepEqual(
+		kinds.out.map((item) => item.json),
+		[{ value: 'MRSSFeed' }, { value: 'UploadedVideos' }],
+	);
+});
+
+test("n8n's own wrapped error gets PanChannel's reason instead of a generic line", async () => {
+	const { NodeApiError } = require('n8n-workflow');
+	const api = fakeApi(organizations);
+	const context = executeContext(api, [
+		{ resource: 'channel', operation: 'pause', channelId: 'ch-1' },
+	]);
+	context.helpers.httpRequestWithAuthentication = async (_name, options) => {
+		if (options.url.endsWith('/api/customers')) return [{ id: ORG }];
+		const cause = new Error('Request failed with status code 409');
+		cause.response = { status: 409, data: { detail: 'Nothing is live on this channel.' } };
+		throw new NodeApiError({ name: 'PanChannel', type: 'x', typeVersion: 1 }, cause);
+	};
+	await assert.rejects(new PanChannel().execute.call(context), /Nothing is live on this channel/);
 });

@@ -45,7 +45,7 @@ test('every path value is a required field of its operation', () => {
 			.map((match) => match[1])
 			.filter((name) => name !== 'customer_id');
 		const fields = route.fields.filter((field) => field.in === 'path' && field.top);
-		assert.deepEqual(fields.map((field) => field.key).sort(), inPath.sort(), key);
+		assert.deepEqual(fields.map((field) => field.field).sort(), inPath.sort(), key);
 	}
 });
 
@@ -74,4 +74,40 @@ test('each field is shown for its own operation only', () => {
 		assert.equal(show.operation.length, 1);
 		assert.ok(generated.routes[`${show.resource[0]}:${show.operation[0]}`], field.name);
 	}
+});
+
+test('every tool on the list is an operation of the node', () => {
+	const routed = new Set(Object.values(generated.routes).map((route) => route.tool));
+	const missing = list.tools
+		.map((tool) => tool.name)
+		.filter((name) => !routed.has(name) && name !== 'upload_video');
+	assert.deepEqual(missing, []);
+	assert.equal(routed.size, list.tools.length - 1);
+});
+
+test('everything the node shows is in American English, without semicolons', () => {
+	const texts = [];
+	const walk = (prop) => {
+		for (const key of ['displayName', 'description', 'name', 'action', 'placeholder', 'hint']) {
+			if (typeof prop[key] === 'string') texts.push(prop[key]);
+		}
+		(prop.options ?? []).forEach(walk);
+	};
+	[
+		generated.resourceProperty,
+		...generated.operationProperties,
+		...generated.fieldProperties,
+	].forEach(walk);
+	const british =
+		/programme|colour|neighbour|organis|catalogue|behaviour|centre|licence|cancelled|labelled|;/i;
+	assert.deepEqual(
+		texts.filter((text) => british.test(text)),
+		[],
+	);
+});
+
+test('the credential points at the PanChannel dashboard by default', () => {
+	const { PanChannelApi } = require('../dist/credentials/PanChannelApi.credentials.js');
+	const url = new PanChannelApi().properties.find((prop) => prop.name === 'url');
+	assert.equal(url.default, 'https://panchannel.com');
 });

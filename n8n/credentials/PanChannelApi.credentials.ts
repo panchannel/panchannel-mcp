@@ -32,7 +32,7 @@ export class PanChannelApi implements ICredentialType {
 			name: 'url',
 			type: 'string',
 			required: true,
-			default: 'https://app.panchannel.com',
+			default: 'https://panchannel.com',
 			description: 'The address you open the PanChannel dashboard at',
 		},
 	];

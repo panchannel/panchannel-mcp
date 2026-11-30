@@ -1,13 +1,13 @@
 # n8n-nodes-panchannel
 
 [PanChannel](https://panchannel.com) nodes for [n8n](https://n8n.io). Run linear TV channels from
-your workflows: pause and resume channels, schedule days, search and tag content, upload videos
-and start a workflow when a channel goes down, a box refuses a day or an upload is ready. Wire
-PanChannel into Slack, email, ticketing or your own systems without code.
+your workflows with everything PanChannel's API does, from pausing channels and scheduling days
+to uploading videos. Start a workflow when a channel goes down, a box refuses a day or an upload
+is ready. Wire PanChannel into Slack, email, ticketing or your own systems without code.
 
 The package has two nodes:
 
-- **PanChannel**: actions on channels, days and content, uploads included.
+- **PanChannel**: every operation of PanChannel's API, uploads included.
 - **PanChannel Trigger**: starts a workflow on PanChannel's webhook events.
 
 ## Install
@@ -24,44 +24,45 @@ Make a **PanChannel API** credential with:
 - **API Key**: an organization API key from the **Developer** page of the PanChannel dashboard.
   The trigger and every change need a key with full access. A read-only key can only read. A key
   limited to some channels can't add webhooks.
-- **Dashboard URL**: the address you open the dashboard at, `https://app.panchannel.com` unless
-  your organization uses another.
+- **Dashboard URL**: the address you open the dashboard at, `https://panchannel.com` unless your
+  organization uses another.
 
 n8n checks the credential by listing the key's organization.
 
 ## PanChannel node
 
-| Resource | Operation | Does |
-| --- | --- | --- |
-| Channel | Archive | Takes a channel off air and moves it to Archived, keeping its history |
-| Channel | Create | Makes a channel that runs its days on the given timezone |
-| Channel | Get | A channel with its settings, what it is playing and its outputs |
-| Channel | Get Many | The organization's channels |
-| Channel | Pause | Takes a channel off its box: nothing airs until it is resumed |
-| Channel | Resume | Puts a paused channel back on a box |
-| Channel | Update | Changes a channel's name, description or timezone |
-| Content | Get | One item of the content library in full |
-| Content | Get Many | Searches the content library, newest first, by text, tag, source, kind, status or date added |
-| Content | Get Tags | The organization's tags and how many items have each |
-| Content | Tag | Adds and removes tags on up to 100 items at once |
-| Content | Update | Changes an item's title or description |
-| Content | Upload | Uploads a video from a binary field into the content library |
-| Day | Check or Save | Lays out a day from a list of programmes, checks it and saves it if asked |
-| Day | Fill | Fills one or more days from the channel's content |
-| Day | Get | What a day will play, in order, on the channel clock |
-| Day | Get Many | A channel's days in a date range, up to 62 days |
-| Day | Move Programme | Moves a programme to a new start. The others keep their times |
-| Day | Remove Programme | Removes a programme and leaves its time to the gap video |
-| Day | Resize Programme | Shortens or lengthens a programme. Its neighbours keep their times |
-| Day | Swap Programmes | Exchanges the starts of two programmes on a day |
+Every tool PanChannel's API offers is an operation, 115 in all:
+
+| Resource       | Operations                                                                                                                                                                                                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ad             | Add From Feed, Add Uploaded, Get Library, Get Many, Remove, Update                                                                                                                                                                                                         |
+| AI Producer    | Get Activity                                                                                                                                                                                                                                                               |
+| API Key        | Create, Get Many, Get Usage, Revoke                                                                                                                                                                                                                                        |
+| Channel        | Archive, Create, Delete Permanently, Get, Get Catalog, Get Many, Get Playable Items, Get Preview Link, Get Sources, Import Catalog From URL, Pause, Refresh Catalog, Resume, Unarchive, Update, Update Playout, Upload Catalog                                             |
+| Channel Output | Create, Delete, Get Many, Update                                                                                                                                                                                                                                           |
+| Channel User   | Assign, Get Many, Unassign                                                                                                                                                                                                                                                 |
+| Chat           | Delete Changes, Get Changes, Undo Change                                                                                                                                                                                                                                   |
+| Content        | Get, Get Changes, Get File Link, Get Many, Get Tags, Get Upload Link, Make Thumbnail, Revert Change, Set Tags, Tag, Update, Upload                                                                                                                                         |
+| Day            | Check or Save, Fill, Get, Get Many, Insert Mid-Roll, Move Program, Remove Program, Resize Program, Swap Programs                                                                                                                                                           |
+| Live           | Add Ad Break, Apply Live 24/7, End Now, Extend, Place Block, Remove Ad Break, Remove Block, Start Ad Break Now                                                                                                                                                             |
+| Organization   | Get, Get Theme, Update Theme                                                                                                                                                                                                                                               |
+| Schedule       | Clear, Create, Generate, Get, Get Many, Import EPG, Place Video, Remove Video, Replace                                                                                                                                                                                     |
+| Source         | Add FTP Folder, Add Live Stream, Add S3 Bucket, Archive, Archive Item, Attach Uploaded Videos, Check Live Stream, Create, Delete, Delete Item, Download Catalog, Get, Get Items, Get Kinds, Get Many, Import Catalog, Refresh, Update, Update FTP Folder, Update S3 Bucket |
+| User           | Create, Delete, Get, Get Many, Get Me, Update, Update Me                                                                                                                                                                                                                   |
+| Webhook        | Create, Delete, Get Deliveries, Get Event Types, Get Many, Replace Secret, Retry Delivery, Send Test, Update                                                                                                                                                               |
+
+Each operation does what the same call does in the API, with the same permissions: the
+Developer page's API reference describes them all.
 
 Dates are the channel's calendar days as `YYYY-MM-DD`. Times are on the channel's own clock.
 Nothing can change in the next 5 minutes of today. Days that are over can't change.
 
-**Get Many** returns one n8n item per row. Turn on **Return All**, or set **Limit**.
+**Get Many** and the other lists return one n8n item per row. Turn on **Return All**, or set
+**Limit**. Operations that send a file (**Import EPG**, **Upload Catalog**, **Import Catalog**)
+take it from the input's binary field.
 
-**Check or Save** takes the day as a JSON array of programmes, such as
-`[{"item_id": "...", "start": "18:00"}, {"item_id": "..."}]`. A `start` pins a programme to that
+**Check or Save** takes the day as a JSON array of programs, such as
+`[{"item_id": "...", "start": "18:00"}, {"item_id": "..."}]`. A `start` pins a program to that
 time. The others follow the one before. With **Save** off, nothing is saved: the answer lays
 the day out and lists its problems, each with a `severity` (`error` stops a save) and a `message`.
 With **Save** on, the list replaces the whole day.
@@ -80,19 +81,19 @@ webhook in PanChannel for n8n's address with those events. When the workflow is 
 removes it. Listening for a test event in the editor adds one for the test address while it
 listens.
 
-| Event | Sent when |
-| --- | --- |
-| `channel.on_air` | A channel's engine reports it is running on its box |
-| `channel.down` | A channel stops airing, with the reason. A pause is sent at once with the reason `paused` |
-| `box.offline` | A box carrying the organization's channels stops answering |
-| `box.online` | That box answers again |
-| `day.refused` | A box refuses a day of a channel, with its reasons |
-| `item.ready` | An upload or copy can be scheduled |
-| `item.failed` | An upload or copy couldn't be processed, with the reason |
-| `output.down` | A channel output hasn't got through for 30 seconds, with the reason |
-| `output.up` | That output gets through again |
-| `api_key.limit_reached` | An API key reached the organization's rate limit |
-| `chatbot.limit_reached` | The organization used its monthly chatbot allowance |
+| Event                   | Sent when                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| `channel.on_air`        | A channel's engine reports it is running on its box                                       |
+| `channel.down`          | A channel stops airing, with the reason. A pause is sent at once with the reason `paused` |
+| `box.offline`           | A box carrying the organization's channels stops answering                                |
+| `box.online`            | That box answers again                                                                    |
+| `day.refused`           | A box refuses a day of a channel, with its reasons                                        |
+| `item.ready`            | An upload or copy can be scheduled                                                        |
+| `item.failed`           | An upload or copy couldn't be processed, with the reason                                  |
+| `output.down`           | A channel output hasn't got through for 30 seconds, with the reason                       |
+| `output.up`             | That output gets through again                                                            |
+| `api_key.limit_reached` | An API key reached the organization's rate limit                                          |
+| `chatbot.limit_reached` | The organization used its monthly chatbot allowance                                       |
 
 The list in the node comes from PanChannel, so new event types show up there without an update
 of this package.
@@ -101,17 +102,18 @@ Each event arrives as one item:
 
 ```json
 {
-  "id": "evt_5f0c2a...",
-  "type": "channel.down",
-  "created_at": "2026-11-23T10:00:00Z",
-  "organization_id": "...",
-  "data": {"channel": {"id": "...", "name": "News"}, "reason": "paused", "box_id": "..."}
+	"id": "evt_5f0c2a...",
+	"type": "channel.down",
+	"created_at": "2026-11-23T10:00:00Z",
+	"organization_id": "...",
+	"data": { "channel": { "id": "...", "name": "News" }, "reason": "paused", "box_id": "..." }
 }
 ```
 
 The trigger checks every delivery's signature against the webhook's secret and refuses anything
-unsigned, altered or more than 5 minutes old. **Send test** on the Developer page sends a
-`webhook.test` event, which starts the workflow too.
+unsigned, altered or more than 5 minutes old. To try a workflow, sign in to PanChannel as the
+organization and open **Developer**, then **Webhooks**. **Send test** next to the workflow's webhook
+sends a `webhook.test` event, which starts the workflow too.
 
 Good to know:
 
