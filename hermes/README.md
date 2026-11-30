@@ -27,7 +27,7 @@ Then ask in plain words:
 
 | Skill | What it teaches the agent |
 |---|---|
-| `panchannel:schedule-a-day` | Draft a day, check it with PanChannel, fix what it reports and save it. Fill days that have no programmes named. Swap, move and trim programmes |
+| `panchannel:schedule-a-day` | Draft a day, check it with PanChannel, fix what it reports and save it. Fill days that have no programs named. Swap, move and trim programs |
 | `panchannel:build-a-channel` | Find content on a topic, propose a channel, make it, tag its content and schedule its first day |
 | `panchannel:check-on-air` | What each channel is playing and what comes next, whether it is on air, its outputs and any days its box refused. Reads only |
 

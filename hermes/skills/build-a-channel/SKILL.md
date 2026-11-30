@@ -44,5 +44,5 @@ compatibility: Needs the PanChannel MCP server from this plugin and an API key w
 
 ## Verification
 
-Call `get_channel` for the new id and `get_day` for the day you saved. Check the programmes are
+Call `get_channel` for the new id and `get_day` for the day you saved. Check the programs are
 the ones you proposed.

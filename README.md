@@ -33,10 +33,10 @@ Your dashboard's Developer page lists them all.
 
 ### Scheduling: draft, check, refine, save
 
-The agent picks the programmes and the backend does the timing. A draft comes back laid out as the
+The agent picks the programs and the backend does the timing. A draft comes back laid out as the
 box would play it, with **errors** that stop a save (content that can't air, pinned times out of
 order, a start in the past or the next 5 minutes) and **warnings** (time nothing covers, a
-programme cut short, an item on twice). The agent fixes them and checks again, and saves when the
+program cut short, an item on twice). The agent fixes them and checks again, and saves when the
 day is right. A saved day goes to the channel's box straight away.
 
 ## Setup
@@ -140,7 +140,7 @@ your computer. No other file on your computer is sent.
 
     Make a channel called Outdoor Life on Chicago time. Next Thursday: fishing from 06:00, hunting
     from noon, camp cooking at 18:00, fishing again from 20:00, and reruns overnight. Avoid
-    cutting programmes short and don't repeat anything before midnight if you can. Show me the
+    cutting programs short and don't repeat anything before midnight if you can. Show me the
     day before you save it.
 
 ## n8n

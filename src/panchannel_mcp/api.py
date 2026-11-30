@@ -134,7 +134,7 @@ def reason(response: httpx.Response) -> str:
     except ValueError:
         body = None
     detail: Any = body.get("detail") if isinstance(body, dict) else None
-    # What else the refusal names (items in the way, programmes not in Content): the agent needs it.
+    # What else the refusal names (items in the way, programs not in Content): the agent needs it.
     extra = {k: v for k, v in body.items() if k != "detail"} if isinstance(body, dict) else {}
     if isinstance(detail, list):  # a validation error: say which field and why
         detail = ". ".join(

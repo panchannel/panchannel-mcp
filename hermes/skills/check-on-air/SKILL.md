@@ -30,7 +30,7 @@ compatibility: Needs the PanChannel MCP server from this plugin. A read-only API
      `down` (with `status.detail`, the reason), `off` or `idle`.
    - `refused_days` lists days the box refused, with its reasons.
 3. **Check today's schedule** with `get_day` for today's date on the channel's clock when someone
-   asks what comes later, or to spot programmes marked `ready: false` (their file hasn't reached
+   asks what comes later, or to spot programs marked `ready: false` (their file hasn't reached
    the box yet, so they would air black).
 4. **Offer a picture** with `get_preview_link` when someone wants to see the channel. It returns a
    short-lived link to its live preview.

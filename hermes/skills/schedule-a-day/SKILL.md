@@ -22,15 +22,15 @@ away and airs as saved.
    `id` and `timezone`. Every time you say or send is on that clock.
 2. **Work out the date** as YYYY-MM-DD on the channel's clock. "Tomorrow" means tomorrow there,
    not where you are.
-3. **See the day now.** Call `get_day` with the channel id and the date. It lists the programmes
+3. **See the day now.** Call `get_day` with the channel id and the date. It lists the programs
    in order, each with `at` (start and end on the channel's clock), its title and `item_id`. One
    marked `ready: false` has a file that hasn't reached the channel's box yet.
 4. **Pick the way to change it:**
-   - Vague requests with no programmes named ("fill the day", "create a schedule"): call
+   - Vague requests with no programs named ("fill the day", "create a schedule"): call
      `fill_days` with the dates. It fills empty time from the channel's content and saves at once.
      It keeps what the day already has. Use `overwrite: true` only if they asked to replace the
      whole day.
-   - Programmes named or a theme to follow: find items with `search_content` (`q` searches titles
+   - Programs named or a theme to follow: find items with `search_content` (`q` searches titles
      and tags, `tag` filters by tag, `status: playable` leaves out what can't air) and build the
      day with `draft_day`, below.
    - One small edit to an existing day: `swap_day_programmes`, `move_day_programme`,
@@ -42,13 +42,13 @@ away and airs as saved.
    `problems`, each with a `severity` and a `message`:
    - **error** stops a save: content that can't air, pinned times out of order, a start in the past
      or in the next 5 minutes.
-   - **warning** is worth fixing: time nothing covers (it airs the gap video), a programme cut
+   - **warning** is worth fixing: time nothing covers (it airs the gap video), a program cut
      short, an item twice.
    Fix them and draft again until `ok` is true.
 6. **Say what you will save** in a short list (start, title) and ask before saving if the request
    was not explicit about the whole day.
 7. **Save** with the same `programmes` and `save: true`. A draft replaces the whole day, so pass
-   every programme the day should keep, not only the new ones.
+   every program the day should keep, not only the new ones.
 
 ## Pitfalls
 
@@ -63,6 +63,6 @@ away and airs as saved.
 
 ## Verification
 
-Call `get_day` again after saving and check the programmes and their times are what you said.
-Mention any programme marked `ready: false`: its file is still on its way to the box and would
+Call `get_day` again after saving and check the programs and their times are what you said.
+Mention any program marked `ready: false`: its file is still on its way to the box and would
 air black if it doesn't arrive in time.
