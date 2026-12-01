@@ -183,3 +183,7 @@ when you give it one:
 
 The second key, from another organization, checks that one never sees the other's channels. The
 live tests make their own channels and delete them, and need ffmpeg for the upload test.
+
+## License
+
+[MIT](LICENSE)
