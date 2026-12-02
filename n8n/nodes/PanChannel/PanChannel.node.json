@@ -1,5 +1,5 @@
 {
-	"node": "n8n-nodes-panchannel.panChannel",
+	"node": "@panchannel-admin/n8n-nodes-panchannel.panChannel",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Marketing & Content"],

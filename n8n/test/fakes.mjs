@@ -34,7 +34,11 @@ function helpers(api, extra = {}) {
 	};
 }
 
-const node = { name: 'PanChannel', type: 'n8n-nodes-panchannel.panChannel', typeVersion: 1 };
+const node = {
+	name: 'PanChannel',
+	type: '@panchannel-admin/n8n-nodes-panchannel.panChannel',
+	typeVersion: 1,
+};
 
 export function executeContext(api, parameters, extra = {}) {
 	const items = parameters.map(() => ({ json: {} }));

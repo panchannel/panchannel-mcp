@@ -7,7 +7,7 @@
 			},
 			"id": "6b0a3c3e-2f4e-4f5a-9b7e-0d2f2c1a7e01",
 			"name": "PanChannel Trigger",
-			"type": "n8n-nodes-panchannel.panChannelTrigger",
+			"type": "@panchannel-admin/n8n-nodes-panchannel.panChannelTrigger",
 			"typeVersion": 1,
 			"position": [0, 0]
 		},

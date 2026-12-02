@@ -1,5 +1,5 @@
 {
-	"name": "n8n-nodes-panchannel",
+	"name": "@panchannel-admin/n8n-nodes-panchannel",
 	"version": "1.0.0",
 	"description": "Run PanChannel linear TV channels from n8n: channels, days, content and uploads, plus a trigger on PanChannel's webhooks.",
 	"license": "MIT",
@@ -36,6 +36,9 @@
 	"files": [
 		"dist"
 	],
+	"publishConfig": {
+		"access": "public"
+	},
 	"n8n": {
 		"n8nNodesApiVersion": 1,
 		"strict": true,

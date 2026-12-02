@@ -145,10 +145,11 @@ your computer. No other file on your computer is sent.
 
 ## n8n
 
-[`n8n/`](n8n/README.md) is the `n8n-nodes-panchannel` package for n8n: actions on channels, days,
-content and uploads, built from the same tool list as this server, and a trigger on PanChannel's
-webhooks. In a self-hosted n8n, install it from **Settings**, **Community nodes** with the name
-`n8n-nodes-panchannel`. The package is MIT licensed, as n8n requires of community nodes.
+[`n8n/`](n8n/README.md) is the `@panchannel-admin/n8n-nodes-panchannel` package for n8n: actions
+on channels, days, content and uploads, built from the same tool list as this server, and a trigger
+on PanChannel's webhooks. In a self-hosted n8n, install it from **Settings**, **Community nodes**
+with the name `@panchannel-admin/n8n-nodes-panchannel`. The package is MIT licensed, as n8n
+requires of community nodes.
 Tags named `n8n-v<version>` publish it to npm (`.github/workflows/publish.yml`).
 
 ## Deployment

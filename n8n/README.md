@@ -1,4 +1,4 @@
-# n8n-nodes-panchannel
+# @panchannel-admin/n8n-nodes-panchannel
 
 [PanChannel](https://panchannel.com) nodes for [n8n](https://n8n.io). Run linear TV channels from
 your workflows with everything PanChannel's API does, from pausing channels and scheduling days
@@ -13,7 +13,7 @@ The package has two nodes:
 ## Install
 
 In a self-hosted n8n: **Settings**, **Community nodes**, **Install**, then enter
-`n8n-nodes-panchannel`. See n8n's guide to
+`@panchannel-admin/n8n-nodes-panchannel`. See n8n's guide to
 [installing community nodes](https://docs.n8n.io/integrations/community-nodes/installation/).
 Tested on n8n 2.49.7.
 
