@@ -1,0 +1,61 @@
+name: Dependency audit
+
+# Known vulnerabilities in what the MCP server runs, and a guard that the n8n node ships no
+# dependencies of its own (n8n's verification requires none; n8n itself provides n8n-workflow).
+# It runs when dependencies change, and weekly, since new advisories come out for packages
+# nobody touched.
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - "pyproject.toml"
+      - "uv.lock"
+      - "n8n/package.json"
+      - ".github/workflows/dependency-audit.yml"
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - "pyproject.toml"
+      - "uv.lock"
+      - "n8n/package.json"
+      - ".github/workflows/dependency-audit.yml"
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: "0.11.14"
+      - name: Audit
+        run: |
+          uv export --frozen --no-dev --no-emit-project --format requirements-txt \
+            -o "$RUNNER_TEMP/requirements.txt"
+          uvx --from pip-audit==2.9.0 pip-audit -r "$RUNNER_TEMP/requirements.txt" \
+            --disable-pip --progress-spinner off
+
+  n8n:
+    name: n8n node ships no dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check
+        run: |
+          jq -e '(.dependencies // {}) | length == 0' n8n/package.json > /dev/null || {
+            echo "n8n/package.json has runtime dependencies; the published node must have none."
+            exit 1
+          }
